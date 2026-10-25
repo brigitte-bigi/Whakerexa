@@ -104,11 +104,9 @@ GROUPS = {
         "--h6-color",
     ],
     "blockquote": [
-        "--blockquote-border-color",
         "--blockquote-footer-color",
     ],
     "table": [
-        "--table-border-color",
         "--table-cell-bg-color",
         "--table-row-stripped-bg-color",
         "--table-head-bg-color",
