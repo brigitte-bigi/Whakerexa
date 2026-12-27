@@ -1,4 +1,4 @@
-// Bundle automatically generated on 2026-12-27 17:48:22
+// Bundle automatically generated on 2026-12-27 18:22:57
 
 // ---------------- logger.js ---------------
 class WexaLogger {
@@ -2203,6 +2203,7 @@ class AccessibilityManager extends BaseManager {
     #activatedDark;
     #activatedContrast;
     #activatedEnhanced;
+    #activatedMotionless;
     #darkModeSuspendedForPaper;
     // -----------------------------------------------------------------------
     // CONSTRUCTOR
@@ -2212,6 +2213,7 @@ class AccessibilityManager extends BaseManager {
         this.#activatedDark = "";
         this.#activatedContrast = "";
         this.#activatedEnhanced = "";
+        this.#activatedMotionless = "";
         this.#darkModeSuspendedForPaper = false;
         OnLoadManager.addLoadFunction(this.#loadBodyClasses.bind(this));
         OnLoadManager.addLoadFunction(this.#setAllLinksCustom.bind(this));
@@ -2225,12 +2227,14 @@ class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
     // STATIC CONSTANTS
     // -----------------------------------------------------------------------
-    static get DARK_MODE()               { return "dark"; }
-    static get CONTRAST_MODE()           { return "contrast"; }
-    static get ENHANCED_MODE()           { return "enhanced"; }
-    static get DARK_PARAMETER_NAME()     { return "wexa_dark"; }
-    static get CONTRAST_PARAMETER_NAME() { return "wexa_contrast"; }
-    static get ENHANCED_PARAMETER_NAME() { return "wexa_enhanced"; }
+    static get DARK_MODE()                 { return "dark"; }
+    static get CONTRAST_MODE()             { return "contrast"; }
+    static get ENHANCED_MODE()             { return "enhanced"; }
+    static get MOTIONLESS_MODE()           { return "motionless"; }
+    static get DARK_PARAMETER_NAME()       { return "wexa_dark"; }
+    static get CONTRAST_PARAMETER_NAME()   { return "wexa_contrast"; }
+    static get ENHANCED_PARAMETER_NAME()   { return "wexa_enhanced"; }
+    static get MOTIONLESS_PARAMETER_NAME() { return "wexa_motionless"; }
     // -----------------------------------------------------------------------
     // GETTERS
     // -----------------------------------------------------------------------
@@ -2244,6 +2248,10 @@ class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
     get activatedEnhancedMode() {
         return this.#activatedEnhanced;
+    }
+    // -----------------------------------------------------------------------
+    get activatedMotionlessMode() {
+        return this.#activatedMotionless;
     }
     // -----------------------------------------------------------------------
     // PUBLIC METHODS
@@ -2285,6 +2293,19 @@ class AccessibilityManager extends BaseManager {
         this.#updateButtonState('btn-enhanced');
         this.#updateUrl();
         await this.postEvents({"accessibility_enhanced": this.#activatedEnhanced});
+    }
+    // -----------------------------------------------------------------------
+    async switchMotionlessScheme() {
+        if (this.#activatedMotionless === "") {
+            this.#activatedMotionless = AccessibilityManager.MOTIONLESS_MODE;
+            document.documentElement.classList.add(AccessibilityManager.MOTIONLESS_MODE);
+        } else {
+            this.#activatedMotionless = "";
+            document.documentElement.classList.remove(AccessibilityManager.MOTIONLESS_MODE);
+        }
+        this.#updateButtonState('btn-motionless');
+        this.#updateUrl();
+        await this.postEvents({"accessibility_motionless": this.#activatedMotionless});
     }
     // -----------------------------------------------------------------------
     goToLink(element, openInNewTab = false) {
@@ -2341,6 +2362,11 @@ class AccessibilityManager extends BaseManager {
         } else {
             customUrl.searchParams.delete(AccessibilityManager.ENHANCED_PARAMETER_NAME);
         }
+        if (this.#activatedMotionless !== '') {
+            customUrl.searchParams.set(AccessibilityManager.MOTIONLESS_PARAMETER_NAME, this.#activatedMotionless);
+        } else {
+            customUrl.searchParams.delete(AccessibilityManager.MOTIONLESS_PARAMETER_NAME);
+        }
         return customUrl.href;
     }
     // -----------------------------------------------------------------------
@@ -2395,6 +2421,16 @@ class AccessibilityManager extends BaseManager {
                 console.log(AccessibilityManager.ENHANCED_PARAMETER_NAME + " unknown value: " + enhancedParam);
             }
         }
+        if (params.has(AccessibilityManager.MOTIONLESS_PARAMETER_NAME)) {
+            const motionlessParam = params.get(AccessibilityManager.MOTIONLESS_PARAMETER_NAME).toLowerCase();
+            if (motionlessParam === AccessibilityManager.MOTIONLESS_MODE) {
+                this.#activatedMotionless = motionlessParam;
+                document.documentElement.classList.add(motionlessParam);
+                events.accessibility_motionless = this.#activatedMotionless;
+            } else {
+                console.log(AccessibilityManager.MOTIONLESS_PARAMETER_NAME + " unknown value: " + motionlessParam);
+            }
+        }
         this.#showButtonStates();
         if (Object.keys(events).length > 0) {
             await this.postEvents(events);
@@ -2447,6 +2483,7 @@ class AccessibilityManager extends BaseManager {
         await icons.inject(document.getElementById('btn-contrast'), 'contrast');
         await icons.inject(document.getElementById('btn-enhanced'), 'enhanced');
         await icons.inject(document.getElementById('btn-dark'), 'dark');
+        await icons.inject(document.getElementById('btn-motionless'), 'motionless');
     }
     // -----------------------------------------------------------------------
     #updateUrl() {
@@ -2454,7 +2491,7 @@ class AccessibilityManager extends BaseManager {
     }
     // -----------------------------------------------------------------------
     #showButtonStates() {
-        ['btn-contrast', 'btn-enhanced', 'btn-dark'].forEach(buttonId => {
+        ['btn-contrast', 'btn-enhanced', 'btn-dark', 'btn-motionless'].forEach(buttonId => {
             if (document.getElementById(buttonId) !== null) {
                 this.#updateButtonState(buttonId);
             }
@@ -2468,6 +2505,7 @@ class AccessibilityManager extends BaseManager {
         if (buttonId === 'btn-contrast') { pressed = this.#activatedContrast !== ''; }
         else if (buttonId === 'btn-enhanced') { pressed = this.#activatedEnhanced !== ''; }
         else if (buttonId === 'btn-dark') { pressed = this.#activatedDark !== ''; }
+        else if (buttonId === 'btn-motionless') { pressed = this.#activatedMotionless !== ''; }
         else { console.error(`Unknown button id: ${buttonId}.`); return; }
         btn.setAttribute('aria-pressed', String(pressed));
     }
@@ -2484,7 +2522,8 @@ const NAV_WORDING = {
     theme: { label: 'Next theme', title: 'Next theme' },
     contrast: { label: 'Switch contrast', title: 'Switch contrast' },
     enhanced: { label: 'Switch enhanced colors', title: 'Switch enhanced colors' },
-    dark: { label: 'Switch dark', title: 'Switch dark' }
+    dark: { label: 'Switch dark', title: 'Switch dark' },
+    motionless: { label: 'Reduce motion', title: 'Reduce motion' }
 };
 class AccessibilityNav {
     #shown;
@@ -2493,7 +2532,8 @@ class AccessibilityNav {
             theme: shown.theme !== false,
             contrast: shown.contrast !== false,
             enhanced: shown.enhanced === true,
-            dark: shown.dark !== false
+            dark: shown.dark !== false,
+            motionless: shown.motionless === true
         };
     }
     // -----------------------------------------------------------------------
@@ -2517,12 +2557,12 @@ class AccessibilityNav {
                 },
                 { title: wording.title }));
         }
-        if (this.#shown.contrast === true) {
-            const wording = this.#wordingOf(options, 'contrast');
+        if (this.#shown.dark === true) {
+            const wording = this.#wordingOf(options, 'dark');
             nav.appendChild(await this.#button(
-                'btn-contrast', 'menuitem accessibility', 'contrast', wording.label,
-                () => this.#accessibility('switchContrastScheme'),
-                { ariaPressed: this.#pressed('activatedContrastMode'), title: wording.title }));
+                'btn-dark', 'menuitem accessibility', 'dark', wording.label,
+                () => this.#accessibility('switchDarkScheme'),
+                { ariaPressed: this.#pressed('activatedDarkMode'), title: wording.title }));
         }
         if (this.#shown.enhanced === true) {
             const wording = this.#wordingOf(options, 'enhanced');
@@ -2531,12 +2571,19 @@ class AccessibilityNav {
                 () => this.#accessibility('switchEnhancedScheme'),
                 { ariaPressed: this.#pressed('activatedEnhancedMode'), title: wording.title }));
         }
-        if (this.#shown.dark === true) {
-            const wording = this.#wordingOf(options, 'dark');
+        if (this.#shown.motionless === true) {
+            const wording = this.#wordingOf(options, 'motionless');
             nav.appendChild(await this.#button(
-                'btn-dark', 'menuitem accessibility', 'dark', wording.label,
-                () => this.#accessibility('switchDarkScheme'),
-                { ariaPressed: this.#pressed('activatedDarkMode'), title: wording.title }));
+                'btn-motionless', 'menuitem accessibility', 'motionless', wording.label,
+                () => this.#accessibility('switchMotionlessScheme'),
+                { ariaPressed: this.#pressed('activatedMotionlessMode'), title: wording.title }));
+        }
+        if (this.#shown.contrast === true) {
+            const wording = this.#wordingOf(options, 'contrast');
+            nav.appendChild(await this.#button(
+                'btn-contrast', 'menuitem accessibility', 'contrast', wording.label,
+                () => this.#accessibility('switchContrastScheme'),
+                { ariaPressed: this.#pressed('activatedContrastMode'), title: wording.title }));
         }
         return nav;
     }
@@ -2643,22 +2690,35 @@ class SubMenuManager {
         // Manage focus trapping when opened.
         if (opened === true) {
             document.addEventListener('keydown', this._focusTrapHandler, true);
-            const onTransitionEnd = (ev) => {
-                if (['left', 'right', 'top', 'bottom'].includes(ev.propertyName)) {
-                    // A submenu closed during its transition leaves the focus alone.
-                    if (this.#asideElement.classList.contains('open') === true) {
-                        this.#menuLinks[0]?.focus();
-                    }
-                    this.#asideElement.removeEventListener('transitionend', onTransitionEnd);
-                }
-            };
-            this.#asideElement.addEventListener('transitionend', onTransitionEnd);
         } else {
             document.removeEventListener('keydown', this._focusTrapHandler, true);
         }
         // Apply CSS-based positioning and alignment.
         this.#adjustSubmenuPosition();
         this.#adjustSubmenuAlignment();
+        if (opened === true) {
+            this.#focusFirstLink();
+        }
+    }
+    // --------------------------------------------------------------------
+    #focusFirstLink() {
+        const sides = ['left', 'right', 'top', 'bottom'];
+        const slides = this.#asideElement.getAnimations()
+            .some(animation => sides.includes(animation.transitionProperty));
+        if (slides === false) {
+            this.#menuLinks[0]?.focus();
+            return;
+        }
+        const onTransitionEnd = (ev) => {
+            if (sides.includes(ev.propertyName)) {
+                // A submenu closed during its transition leaves the focus alone.
+                if (this.#asideElement.classList.contains('open') === true) {
+                    this.#menuLinks[0]?.focus();
+                }
+                this.#asideElement.removeEventListener('transitionend', onTransitionEnd);
+            }
+        };
+        this.#asideElement.addEventListener('transitionend', onTransitionEnd);
     }
     // --------------------------------------------------------------------
     #adjustSubmenuPosition() {
@@ -4166,6 +4226,7 @@ const REFERENCE_FILES = [
     'microphone.svg',
     'misty-moon.svg',
     'moon.svg',
+    'motionless.svg',
     'move.svg',
     'next.svg',
     'no.svg',
@@ -7089,6 +7150,7 @@ IconReader.gather('mono-svg', 'microphone-off', "<svg xmlns=\"http://www.w3.org/
 IconReader.gather('mono-svg', 'microphone', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"12\" y=\"3\" width=\"8\" height=\"15\" rx=\"4\" />\n  <path d=\"M7 15a9 9 0 0 0 18 0\" />\n  <line x1=\"16\" y1=\"24\" x2=\"16\" y2=\"29\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'misty-moon', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M25 12.8A9 9 0 1 1 15.2 3 7 7 0 0 0 25 12.8z\" />\n  <line x1=\"6\" y1=\"25\" x2=\"26\" y2=\"25\" />\n  <line x1=\"10\" y1=\"29\" x2=\"22\" y2=\"29\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'moon', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M28 17.1A12 12 0 1 1 14.9 4 9.3 9.3 0 0 0 28 17.1z\" />\n</svg>\n");
+IconReader.gather('mono-svg', 'motionless', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <!-- What moves -->\n  <circle cx=\"21\" cy=\"16\" r=\"7\"/>\n\n  <!-- The lines of its motion -->\n  <line x1=\"5\" y1=\"11\" x2=\"10\" y2=\"11\"/>\n  <line x1=\"3\" y1=\"16\" x2=\"10\" y2=\"16\"/>\n  <line x1=\"5\" y1=\"21\" x2=\"8\" y2=\"21\"/>\n\n  <!-- The line which crosses it out -->\n  <line x1=\"6\" y1=\"28\" x2=\"27\" y2=\"4\"/>\n</svg>\n");
 IconReader.gather('mono-svg', 'move', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <line x1=\"16\" y1=\"4\" x2=\"16\" y2=\"28\" />\n  <line x1=\"4\" y1=\"16\" x2=\"28\" y2=\"16\" />\n  <polyline points=\"12 8 16 4 20 8\" />\n  <polyline points=\"12 24 16 28 20 24\" />\n  <polyline points=\"8 12 4 16 8 20\" />\n  <polyline points=\"24 12 28 16 24 20\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'next', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 4 L24 16 L12 28 Z\" />\n</svg>");
 IconReader.gather('mono-svg', 'no', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"currentColor\">\n  <path d=\"M4 21Q16 5 28 21Q16 13 4 21Z\" />\n</svg>\n");
@@ -7398,7 +7460,8 @@ class SlidesInitializer {
             theme: this.#themesAttr !== '',
             contrast: true,
             enhanced: true,
-            dark: true
+            dark: true,
+            motionless: true
         });
         return await bar.build({
             id: 'accessibility-controls',

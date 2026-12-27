@@ -135,6 +135,7 @@ export const REFERENCE_FILES = [
     'microphone.svg',
     'misty-moon.svg',
     'moon.svg',
+    'motionless.svg',
     'move.svg',
     'next.svg',
     'no.svg',

@@ -2,7 +2,8 @@
  * :filename: statics.js.accessibility_nav.js
  * :author: Brigitte Bigi
  * :contact: contact@sppas.org
- * :summary: The bar that switches the theme, the contrast, the enhanced colors and the dark mode.
+ * :summary: The bar that switches the theme, the contrast, the enhanced colors, the dark mode
+ * and the motionless mode.
  *
  *  -------------------------------------------------------------------------
  *
@@ -45,17 +46,19 @@ export const NAV_WORDING = {
     theme: { label: 'Next theme', title: 'Next theme' },
     contrast: { label: 'Switch contrast', title: 'Switch contrast' },
     enhanced: { label: 'Switch enhanced colors', title: 'Switch enhanced colors' },
-    dark: { label: 'Switch dark', title: 'Switch dark' }
+    dark: { label: 'Switch dark', title: 'Switch dark' },
+    motionless: { label: 'Reduce motion', title: 'Reduce motion' }
 };
 
 /**
  * The bar a document shows to whoever reads it, and what it switches.
  *
- * It holds three buttons and nothing else: the theme, the contrast and the
- * dark mode. A document says which of the three it offers — a document with
+ * It holds three buttons and nothing else: the theme, the dark mode and
+ * the contrast. A document says which of the three it offers — a document with
  * one theme has nothing to switch, and says so — and the bar is built with
- * those alone. A fourth one, for the enhanced colors, is added to a document
- * which asks for it.
+ * those alone. Two others, for the enhanced colors and the motionless mode,
+ * are added to a document which asks for them. The order is always the same:
+ * theme, dark, enhanced, motionless, contrast.
  *
  * It belongs here and not to a presentation: what it commands is the
  * accessibility of a document, whatever the shape that document takes. A
@@ -72,19 +75,23 @@ export class AccessibilityNav {
 
     /**
      * @param {Object} [shown] - Which buttons the bar holds. Each one is on
-     *                           unless it is said to be off, except enhanced.
+     *                           unless it is said to be off, except enhanced
+     *                           and motionless.
      * @param {boolean} [shown.theme] - The button that cycles the themes.
      * @param {boolean} [shown.contrast] - The one that switches the contrast.
      * @param {boolean} [shown.enhanced] - The one that switches the enhanced
      *                           colors. It is off unless it is said to be on.
      * @param {boolean} [shown.dark] - The one that switches light and dark.
+     * @param {boolean} [shown.motionless] - The one that stops what moves.
+     *                           It is off unless it is said to be on.
      */
     constructor(shown = {}) {
         this.#shown = {
             theme: shown.theme !== false,
             contrast: shown.contrast !== false,
             enhanced: shown.enhanced === true,
-            dark: shown.dark !== false
+            dark: shown.dark !== false,
+            motionless: shown.motionless === true
         };
     }
 
@@ -98,8 +105,8 @@ export class AccessibilityNav {
      * @param {string} [options.className] - The classes it carries.
      * @param {string} [options.label] - What it is called for a screen reader.
      * @param {Object} [options.wording] - What each button is called: an entry
-     *                 'theme', 'contrast', 'enhanced' or 'dark', each one taking a label
-     *                 and a title. What is left out keeps NAV_WORDING.
+     *                 'theme', 'contrast', 'enhanced', 'dark' or 'motionless', each one
+     *                 taking a label and a title. What is left out keeps NAV_WORDING.
      * @returns {Promise<HTMLElement>} The nav, to be added where it belongs.
      */
     async build(options = {}) {
@@ -124,12 +131,12 @@ export class AccessibilityNav {
                 { title: wording.title }));
         }
 
-        if (this.#shown.contrast === true) {
-            const wording = this.#wordingOf(options, 'contrast');
+        if (this.#shown.dark === true) {
+            const wording = this.#wordingOf(options, 'dark');
             nav.appendChild(await this.#button(
-                'btn-contrast', 'menuitem accessibility', 'contrast', wording.label,
-                () => this.#accessibility('switchContrastScheme'),
-                { ariaPressed: this.#pressed('activatedContrastMode'), title: wording.title }));
+                'btn-dark', 'menuitem accessibility', 'dark', wording.label,
+                () => this.#accessibility('switchDarkScheme'),
+                { ariaPressed: this.#pressed('activatedDarkMode'), title: wording.title }));
         }
 
         if (this.#shown.enhanced === true) {
@@ -140,12 +147,20 @@ export class AccessibilityNav {
                 { ariaPressed: this.#pressed('activatedEnhancedMode'), title: wording.title }));
         }
 
-        if (this.#shown.dark === true) {
-            const wording = this.#wordingOf(options, 'dark');
+        if (this.#shown.motionless === true) {
+            const wording = this.#wordingOf(options, 'motionless');
             nav.appendChild(await this.#button(
-                'btn-dark', 'menuitem accessibility', 'dark', wording.label,
-                () => this.#accessibility('switchDarkScheme'),
-                { ariaPressed: this.#pressed('activatedDarkMode'), title: wording.title }));
+                'btn-motionless', 'menuitem accessibility', 'motionless', wording.label,
+                () => this.#accessibility('switchMotionlessScheme'),
+                { ariaPressed: this.#pressed('activatedMotionlessMode'), title: wording.title }));
+        }
+
+        if (this.#shown.contrast === true) {
+            const wording = this.#wordingOf(options, 'contrast');
+            nav.appendChild(await this.#button(
+                'btn-contrast', 'menuitem accessibility', 'contrast', wording.label,
+                () => this.#accessibility('switchContrastScheme'),
+                { ariaPressed: this.#pressed('activatedContrastMode'), title: wording.title }));
         }
 
         return nav;
@@ -164,7 +179,7 @@ export class AccessibilityNav {
      *
      * @private
      * @param {Object} options - What build() was given.
-     * @param {string} which - 'theme', 'contrast', 'enhanced' or 'dark'.
+     * @param {string} which - 'theme', 'contrast', 'enhanced', 'dark' or 'motionless'.
      * @returns {Object} The label and the title to write.
      */
     #wordingOf(options, which) {

@@ -7,7 +7,7 @@ import { icons } from './customize/icons.js';
 :author: Brigitte Bigi
 :contributor: Florian Lopitaux
 :contact: contact@sppas.org
-:summary: A class to manage the dark, contrast and enhanced modes of a page.
+:summary: A class to manage the dark, contrast, enhanced and motionless modes of a page.
 
 -------------------------------------------------------------------------
 
@@ -36,21 +36,23 @@ This banner notice must not be removed.
 */
 
 /**
- * Manage the dark, contrast and enhanced accessibility modes of a web application.
+ * Manage the dark, contrast, enhanced and motionless modes of a web application.
  *
- * The AccessibilityManager controls three orthogonal binary modes:
+ * The AccessibilityManager controls four orthogonal binary modes:
  *   - dark mode: light (default) or dark, toggled with switchDarkScheme().
  *   - contrast mode: normal (default) or high-contrast, toggled with switchContrastScheme().
  *   - enhanced mode: normal (default) or enhanced colors, toggled with switchEnhancedScheme().
+ *   - motionless mode: normal (default) or without motion, toggled with switchMotionlessScheme().
  *
  * CSS themes (wexa_theme_*.css) are loaded statically and are not managed here.
- * This class only applies the three mode classes to <body>, propagates them via
+ * This class only applies the four mode classes to <body>, propagates them via
  * URL parameters across pages, and synchronizes state with the server.
  *
  * @example
- * Wexa.accessibility.switchDarkScheme();     // toggle dark mode
- * Wexa.accessibility.switchContrastScheme(); // toggle contrast mode
- * Wexa.accessibility.switchEnhancedScheme(); // toggle enhanced mode
+ * Wexa.accessibility.switchDarkScheme();       // toggle dark mode
+ * Wexa.accessibility.switchContrastScheme();   // toggle contrast mode
+ * Wexa.accessibility.switchEnhancedScheme();   // toggle enhanced mode
+ * Wexa.accessibility.switchMotionlessScheme(); // toggle motionless mode
  */
 export class AccessibilityManager extends BaseManager {
 
@@ -61,6 +63,7 @@ export class AccessibilityManager extends BaseManager {
     #activatedDark;
     #activatedContrast;
     #activatedEnhanced;
+    #activatedMotionless;
     #darkModeSuspendedForPaper;
 
     // -----------------------------------------------------------------------
@@ -82,6 +85,7 @@ export class AccessibilityManager extends BaseManager {
         this.#activatedDark = "";
         this.#activatedContrast = "";
         this.#activatedEnhanced = "";
+        this.#activatedMotionless = "";
         this.#darkModeSuspendedForPaper = false;
 
         OnLoadManager.addLoadFunction(this.#loadBodyClasses.bind(this));
@@ -99,12 +103,14 @@ export class AccessibilityManager extends BaseManager {
     // STATIC CONSTANTS
     // -----------------------------------------------------------------------
 
-    static get DARK_MODE()               { return "dark"; }
-    static get CONTRAST_MODE()           { return "contrast"; }
-    static get ENHANCED_MODE()           { return "enhanced"; }
-    static get DARK_PARAMETER_NAME()     { return "wexa_dark"; }
-    static get CONTRAST_PARAMETER_NAME() { return "wexa_contrast"; }
-    static get ENHANCED_PARAMETER_NAME() { return "wexa_enhanced"; }
+    static get DARK_MODE()                 { return "dark"; }
+    static get CONTRAST_MODE()             { return "contrast"; }
+    static get ENHANCED_MODE()             { return "enhanced"; }
+    static get MOTIONLESS_MODE()           { return "motionless"; }
+    static get DARK_PARAMETER_NAME()       { return "wexa_dark"; }
+    static get CONTRAST_PARAMETER_NAME()   { return "wexa_contrast"; }
+    static get ENHANCED_PARAMETER_NAME()   { return "wexa_enhanced"; }
+    static get MOTIONLESS_PARAMETER_NAME() { return "wexa_motionless"; }
 
     // -----------------------------------------------------------------------
     // GETTERS
@@ -136,6 +142,16 @@ export class AccessibilityManager extends BaseManager {
      */
     get activatedEnhancedMode() {
         return this.#activatedEnhanced;
+    }
+
+    // -----------------------------------------------------------------------
+
+    /**
+     * The currently active motionless mode class, or "" when normal (default).
+     * @returns {string}
+     */
+    get activatedMotionlessMode() {
+        return this.#activatedMotionless;
     }
 
     // -----------------------------------------------------------------------
@@ -218,6 +234,31 @@ export class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
 
     /**
+     * Toggle between normal (default) and motionless mode.
+     *
+     * Adds or removes the "motionless" class on the root element, updates the
+     * motionless button state, and notifies the server via a POST event.
+     *
+     * @async
+     * @returns {Promise<void>}
+     */
+    async switchMotionlessScheme() {
+        if (this.#activatedMotionless === "") {
+            this.#activatedMotionless = AccessibilityManager.MOTIONLESS_MODE;
+            document.documentElement.classList.add(AccessibilityManager.MOTIONLESS_MODE);
+        } else {
+            this.#activatedMotionless = "";
+            document.documentElement.classList.remove(AccessibilityManager.MOTIONLESS_MODE);
+        }
+
+        this.#updateButtonState('btn-motionless');
+        this.#updateUrl();
+        await this.postEvents({"accessibility_motionless": this.#activatedMotionless});
+    }
+
+    // -----------------------------------------------------------------------
+
+    /**
      * Redirect the client while preserving accessibility parameters.
      *
      * Accessibility parameters are appended when navigating within the same
@@ -253,7 +294,7 @@ export class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
 
     /**
-     * Append accessibility parameters (dark, contrast and enhanced) to a given URL.
+     * Append accessibility parameters (dark, contrast, enhanced and motionless) to a given URL.
      *
      * All parameters present in the current page URL are forwarded first, so
      * that parameters owned by other managers (e.g. wexa_theme from ThemeManager)
@@ -303,6 +344,12 @@ export class AccessibilityManager extends BaseManager {
             customUrl.searchParams.delete(AccessibilityManager.ENHANCED_PARAMETER_NAME);
         }
 
+        if (this.#activatedMotionless !== '') {
+            customUrl.searchParams.set(AccessibilityManager.MOTIONLESS_PARAMETER_NAME, this.#activatedMotionless);
+        } else {
+            customUrl.searchParams.delete(AccessibilityManager.MOTIONLESS_PARAMETER_NAME);
+        }
+
         return customUrl.href;
     }
 
@@ -345,7 +392,7 @@ export class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
 
     /**
-     * Restore dark, contrast and enhanced modes from URL parameters on page load.
+     * Restore dark, contrast, enhanced and motionless modes from URL parameters on page load.
      * @private
      * @async
      * @returns {Promise<void>}
@@ -384,6 +431,17 @@ export class AccessibilityManager extends BaseManager {
                 events.accessibility_enhanced = this.#activatedEnhanced;
             } else {
                 console.log(AccessibilityManager.ENHANCED_PARAMETER_NAME + " unknown value: " + enhancedParam);
+            }
+        }
+
+        if (params.has(AccessibilityManager.MOTIONLESS_PARAMETER_NAME)) {
+            const motionlessParam = params.get(AccessibilityManager.MOTIONLESS_PARAMETER_NAME).toLowerCase();
+            if (motionlessParam === AccessibilityManager.MOTIONLESS_MODE) {
+                this.#activatedMotionless = motionlessParam;
+                document.documentElement.classList.add(motionlessParam);
+                events.accessibility_motionless = this.#activatedMotionless;
+            } else {
+                console.log(AccessibilityManager.MOTIONLESS_PARAMETER_NAME + " unknown value: " + motionlessParam);
             }
         }
 
@@ -473,7 +531,7 @@ export class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
 
     /**
-     * Inject inline SVG icons into btn-contrast, btn-enhanced and btn-dark if they are empty.
+     * Inject inline SVG icons into the buttons of the modes if they are empty.
      * Inline SVG is required so that stroke/fill currentColor inherits from CSS color.
      *
      * @async
@@ -484,13 +542,14 @@ export class AccessibilityManager extends BaseManager {
         await icons.inject(document.getElementById('btn-contrast'), 'contrast');
         await icons.inject(document.getElementById('btn-enhanced'), 'enhanced');
         await icons.inject(document.getElementById('btn-dark'), 'dark');
+        await icons.inject(document.getElementById('btn-motionless'), 'motionless');
     }
 
     // -----------------------------------------------------------------------
 
     /**
      * Reflect the current accessibility state in the browser URL without reloading.
-     * Ensures that a page reload restores the dark, contrast and enhanced modes.
+     * Ensures that a page reload restores the dark, contrast, enhanced and motionless modes.
      * @private
      */
     #updateUrl() {
@@ -505,7 +564,7 @@ export class AccessibilityManager extends BaseManager {
      * @returns {void}
      */
     #showButtonStates() {
-        ['btn-contrast', 'btn-enhanced', 'btn-dark'].forEach(buttonId => {
+        ['btn-contrast', 'btn-enhanced', 'btn-dark', 'btn-motionless'].forEach(buttonId => {
             if (document.getElementById(buttonId) !== null) {
                 this.#updateButtonState(buttonId);
             }
@@ -517,7 +576,7 @@ export class AccessibilityManager extends BaseManager {
     /**
      * Update the aria-pressed state of a mode toggle button.
      * @private
-     * @param {string} buttonId - 'btn-contrast', 'btn-enhanced' or 'btn-dark'.
+     * @param {string} buttonId - 'btn-contrast', 'btn-enhanced', 'btn-dark' or 'btn-motionless'.
      */
     #updateButtonState(buttonId) {
         const btn = document.getElementById(buttonId);
@@ -527,6 +586,7 @@ export class AccessibilityManager extends BaseManager {
         if (buttonId === 'btn-contrast') { pressed = this.#activatedContrast !== ''; }
         else if (buttonId === 'btn-enhanced') { pressed = this.#activatedEnhanced !== ''; }
         else if (buttonId === 'btn-dark') { pressed = this.#activatedDark !== ''; }
+        else if (buttonId === 'btn-motionless') { pressed = this.#activatedMotionless !== ''; }
         else { console.error(`Unknown button id: ${buttonId}.`); return; }
 
         btn.setAttribute('aria-pressed', String(pressed));

@@ -540,7 +540,7 @@ This banner notice must not be removed.
         border: none;
     }
 
-    .card .card-footer a:hover {
+    :where(:root:not(.motionless)) .card .card-footer a:hover {
         transform: translateY(-2px);
     }
 

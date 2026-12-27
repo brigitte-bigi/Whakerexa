@@ -325,13 +325,17 @@ Version 3.0 introduces architectural changes in CSS and JavaScript. Previous CSS
 
 - Accessibility: New mode `enhanced`, which increases the contrast of the colors, in light and in dark. 
   The slides have its button. See `docs/enhanced.html`.
+- Accessibility: New mode `motionless`, which stops what moves. Its button is "Reduce motion", and the slides
+  have it. See `docs/motionless.html`.
+- Accessibility: The mode `contrast` no longer stops the animations, which is what `motionless` does, and no 
+  longer changes the color of the links, which is what `enhanced` does.
 - Accessibility: The Escape key closes the open submenu, and the focus goes back to the button which opened it.
 - Accessibility: The buttons of the modes tell their state as soon as the page is opened.
 - Accessibility: The space after a paragraph is 2 times the size of the text in contrast mode, with the 
   new variable `--paragraph-spacing`.
 - Accessibility: The texts have a ratio of at least 4.5:1 with the four themes, in light and in dark.
 - CSS: `mark` has its colors in dark mode.
-- Icons: New `enhanced`, `histogram`, `textformat` and `venn`. New drawing of `contrast`.
+- Icons: New `enhanced`, `histogram`, `motionless`, `textformat` and `venn`. New drawing of `contrast`.
 - Documentation: The WCAG 2.2 criteria Whakerexa answers, and what is left to the author of a page. 
   See `docs/accessibility.html`.
 - Breaking change. The mode which switches light and dark is named `dark`, no longer `color`.

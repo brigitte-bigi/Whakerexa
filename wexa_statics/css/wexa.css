@@ -579,9 +579,6 @@ This banner notice must not be removed.
 
     /* Re-define some global variables for disabilities */
     .contrast {
-        --header-slidein: animDisabled;
-        --footer-slidein: animDisabled;
-
         /* Font properties (source: WCAG 2.2 - section 1.4.12 Text Spacing):
         - Line height (line spacing) to at least 1.5 times the font size;
         - Spacing following paragraphs to at least 2 times the font size;
@@ -883,16 +880,6 @@ This banner notice must not be removed.
 
 @layer accessibility {
 
-    /* Increase the bg/fg contrast of some colors in the default mode */
-    .contrast:not(.dark) {
-        --a-color: rgb(10, 80, 120);
-    }
-
-    /* The two modes at once: the color of the links is the enhanced one. */
-    .contrast:where(.enhanced):not(.dark) {
-        --a-color: rgb(7, 78, 125);
-    }
-
     /* WCAG 1.4.12: spacing is enforced and cannot be overridden in contrast mode */
     .contrast * {
         letter-spacing: var(--letter-spacing) !important;
@@ -900,7 +887,47 @@ This banner notice must not be removed.
     }
 
 } 
-/* end @layer accessibility: contrast color and spacing */
+/* end @layer accessibility: contrast spacing */
+
+
+@layer accessibility {
+
+    /* Motionless mode (WCAG 2.3.3): what moves is shown at once, at its final
+       place. The rules are enforced for the page and its theme too. */
+
+    /* An animation is over as soon as it begins: the state it ends with is the
+       one which is shown, and its end is still sent to the scripts. */
+    .motionless,
+    .motionless *,
+    .motionless *::before,
+    .motionless *::after,
+    .motionless *::backdrop {
+        animation-duration: 1ms !important;
+        animation-delay: -1ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+    }
+
+    /* Only a color or an opacity changes progressively: it is not a motion. */
+    .motionless,
+    .motionless *,
+    .motionless *::before,
+    .motionless *::after {
+        transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity !important;
+        transition-delay: 0s !important;
+    }
+
+    /* One rule for each browser: an unknown selector cancels the whole list. */
+    .motionless input[type=range]::-webkit-slider-thumb {
+        transition: none !important;
+    }
+
+    .motionless input[type=range]::-moz-range-thumb {
+        transition: none !important;
+    }
+
+}
+/* end @layer accessibility: motionless mode */
 
 
 @layer base {
@@ -2242,6 +2269,11 @@ This banner notice must not be removed.
         opacity: 1;
     }
 
+    #btn-motionless.accessibility {
+        border-color: var(--border-color);
+        opacity: 1;
+    }
+
     /* Toggle visual effect */
     .menuitem[aria-pressed='true'].accessibility,
     [role='menuitem'][aria-pressed='true'].accessibility {
@@ -2563,13 +2595,13 @@ This banner notice must not be removed.
     }
 
     /* Thumb enlarges on hover only — :focus removed to prevent stuck state */
-    input[type=range]::-webkit-slider-thumb:hover {
+    :where(:root:not(.motionless)) input[type=range]::-webkit-slider-thumb:hover {
         width: calc(1.5 * var(--font-size));
         height: calc(1.5 * var(--font-size));
         margin-top: calc(-0.5625 * var(--font-size));
     }
 
-    input[type=range]::-moz-range-thumb:hover {
+    :where(:root:not(.motionless)) input[type=range]::-moz-range-thumb:hover {
         width: calc(1.5 * var(--font-size));
         height: calc(1.5 * var(--font-size));
     }

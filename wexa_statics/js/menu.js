@@ -128,17 +128,6 @@ class SubMenuManager {
         // Manage focus trapping when opened.
         if (opened === true) {
             document.addEventListener('keydown', this._focusTrapHandler, true);
-
-            const onTransitionEnd = (ev) => {
-                if (['left', 'right', 'top', 'bottom'].includes(ev.propertyName)) {
-                    // A submenu closed during its transition leaves the focus alone.
-                    if (this.#asideElement.classList.contains('open') === true) {
-                        this.#menuLinks[0]?.focus();
-                    }
-                    this.#asideElement.removeEventListener('transitionend', onTransitionEnd);
-                }
-            };
-            this.#asideElement.addEventListener('transitionend', onTransitionEnd);
         } else {
             document.removeEventListener('keydown', this._focusTrapHandler, true);
         }
@@ -146,6 +135,43 @@ class SubMenuManager {
         // Apply CSS-based positioning and alignment.
         this.#adjustSubmenuPosition();
         this.#adjustSubmenuAlignment();
+
+        if (opened === true) {
+            this.#focusFirstLink();
+        }
+    }
+
+    // --------------------------------------------------------------------
+
+    /**
+     * Give the focus to the first link of the submenu, once it is in place.
+     *
+     * A submenu which slides receives the focus at the end of its transition.
+     * The one which does not slide is in place already, and no event tells it.
+     *
+     * @private
+     * @returns {void}
+     */
+    #focusFirstLink() {
+        const sides = ['left', 'right', 'top', 'bottom'];
+        const slides = this.#asideElement.getAnimations()
+            .some(animation => sides.includes(animation.transitionProperty));
+
+        if (slides === false) {
+            this.#menuLinks[0]?.focus();
+            return;
+        }
+
+        const onTransitionEnd = (ev) => {
+            if (sides.includes(ev.propertyName)) {
+                // A submenu closed during its transition leaves the focus alone.
+                if (this.#asideElement.classList.contains('open') === true) {
+                    this.#menuLinks[0]?.focus();
+                }
+                this.#asideElement.removeEventListener('transitionend', onTransitionEnd);
+            }
+        };
+        this.#asideElement.addEventListener('transitionend', onTransitionEnd);
     }
 
     // --------------------------------------------------------------------

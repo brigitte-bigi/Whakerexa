@@ -579,6 +579,9 @@ This banner notice must not be removed.
     #menu-button:hover {
         background-color: var(--nav-fg-color);
         color: var(--nav-bg-color);
+    }
+
+    :where(:root:not(.motionless)) #menu-button:hover {
         transform: scale(1.05);
     }
 

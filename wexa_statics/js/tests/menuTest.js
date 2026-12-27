@@ -123,6 +123,7 @@ menu_tests.add_test(() => {
 menu_tests.add_test(() => {
     const nav = a_menu();
     const aside = document.getElementById('aside-first');
+    aside.getAnimations = () => [{transitionProperty: 'left'}];
 
     document.getElementById('toggle-first').click();
     press('Escape');
@@ -131,6 +132,47 @@ menu_tests.add_test(() => {
     aside.dispatchEvent(end);
     UnitTest.assert_values_equals('toggle-first', document.activeElement.id, "submenu_closed_early_test");
 
+    nav.remove();
+});
+
+
+// -----------------------------------------------------------------------
+// A submenu which slides receives the focus at the end of its transition.
+// -----------------------------------------------------------------------
+
+menu_tests.add_test(() => {
+    const nav = a_menu();
+    const aside = document.getElementById('aside-first');
+    const link = aside.children[0];
+    aside.getAnimations = () => [{transitionProperty: 'left'}];
+
+    document.getElementById('toggle-first').click();
+    UnitTest.assert_values_equals(false, link === document.activeElement, "submenu_sliding_focus_test");
+
+    const end = new Event('transitionend');
+    end.propertyName = 'left';
+    aside.dispatchEvent(end);
+    UnitTest.assert_values_equals(true, link === document.activeElement, "submenu_in_place_focus_test");
+
+    press('Escape');
+    nav.remove();
+});
+
+
+// -----------------------------------------------------------------------
+// A submenu which does not slide receives the focus as soon as it is open.
+// -----------------------------------------------------------------------
+
+menu_tests.add_test(() => {
+    const nav = a_menu();
+    const aside = document.getElementById('aside-first');
+    const link = aside.children[0];
+    aside.getAnimations = () => [{transitionProperty: 'opacity'}];
+
+    document.getElementById('toggle-first').click();
+    UnitTest.assert_values_equals(true, link === document.activeElement, "submenu_motionless_focus_test");
+
+    press('Escape');
     nav.remove();
 });
 

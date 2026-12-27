@@ -136,7 +136,7 @@ enhanced_tests.add_test(async () => {
     const nav = await new AccessibilityNav().build();
     const names = Array.from(nav.children).map(button => button.id);
 
-    UnitTest.assert_object_equals(['btn-css-theme', 'btn-contrast', 'btn-dark'], names, "bar_by_default_test");
+    UnitTest.assert_object_equals(['btn-css-theme', 'btn-dark', 'btn-contrast'], names, "bar_by_default_test");
 });
 
 
