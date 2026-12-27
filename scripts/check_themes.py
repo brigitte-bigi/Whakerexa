@@ -163,12 +163,17 @@ def modes_of(selectors):
 
     A selector naming '.dark' applies to the dark mode. One naming
     ':not(.dark)' or '.light' applies to the light one. A selector naming
-    neither applies to both, as ':root' does.
+    neither applies to both, as ':root' does. One naming '.enhanced' applies
+    to none of them: it only holds the colors to enhance, not a whole group.
 
     :param selectors: (list of str) The blocks a declaration stands in.
-    :return: (list of str) One mode, or the two of them.
+    :return: (list of str) One mode, the two of them, or none.
 
     """
+    for selector in selectors:
+        if ".enhanced" in selector:
+            return []
+
     for selector in selectors:
         if ":not(.dark)" in selector or ".light" in selector:
             return [LIGHT]

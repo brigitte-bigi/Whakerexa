@@ -656,6 +656,12 @@ This banner notice must not be removed.
         --panel-fg-color-alt: var(--fg-color-alt);
     }
 
+    /* Enhanced mode: a separator has the color of a rule. */
+    :root:where(.enhanced),
+    .dark:where(.enhanced, .enhanced *) {
+        --columns-sep-color: var(--hr-color);
+    }
+
     /* ------------------------------------------------------------------ */
     /* Alternating panel-item colors: the whole pair is swapped, so nested  */
     /* elements keep a valid contrast between main and alternate colors.    */
@@ -745,7 +751,7 @@ This banner notice must not be removed.
 
     li.enumerate-cards-item::before {
         background: var(--li-color);
-        color: rgb(255, 255, 255);
+        color: var(--li-fg-color, rgb(255, 255, 255));
     }
 
 } /* end @layer theme */

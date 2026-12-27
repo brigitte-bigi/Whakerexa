@@ -319,3 +319,31 @@ Version 3.0 introduces architectural changes in CSS and JavaScript. Previous CSS
 - CSS: a list in a nav has no marker and no indent.
 - CSS: all dimensions are properly proportional to their definition (padding with font size, etc.)
 - CSS: Added a new theme "desert"
+
+
+## Version 4.3
+
+- Accessibility: New mode `enhanced`, which increases the contrast of the colors, in light and in dark. 
+  The slides have its button. See `docs/enhanced.html`.
+- Accessibility: The Escape key closes the open submenu, and the focus goes back to the button which opened it.
+- Accessibility: The buttons of the modes tell their state as soon as the page is opened.
+- Accessibility: The space after a paragraph is 2 times the size of the text in contrast mode, with the 
+  new variable `--paragraph-spacing`.
+- Accessibility: The texts have a ratio of at least 4.5:1 with the four themes, in light and in dark.
+- CSS: `mark` has its colors in dark mode.
+- Icons: New `enhanced`, `histogram`, `textformat` and `venn`. New drawing of `contrast`.
+- Documentation: The WCAG 2.2 criteria Whakerexa answers, and what is left to the author of a page. 
+  See `docs/accessibility.html`.
+- Breaking change. The mode which switches light and dark is named `dark`, no longer `color`.
+
+| What changed | Old | New |
+|---|---|---|
+| Button | `btn-color` | `btn-dark` |
+| Method | `switchColorScheme()` | `switchDarkScheme()` |
+| Getter | `activatedColorMode` | `activatedDarkMode` |
+| Constants | `COLOR_MODE`, `COLOR_PARAMETER_NAME` | `DARK_MODE`, `DARK_PARAMETER_NAME` |
+| URL parameter | `wexa_color` | `wexa_dark` |
+| Event sent to the server | `accessibility_color` | `accessibility_dark` |
+| Option of `AccessibilityNav` and `Poster` | `color` | `dark` |
+| Entry of `NAV_WORDING` | `color` | `dark` |
+| Icon | `color` | `dark` |

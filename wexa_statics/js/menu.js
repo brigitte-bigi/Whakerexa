@@ -131,7 +131,10 @@ class SubMenuManager {
 
             const onTransitionEnd = (ev) => {
                 if (['left', 'right', 'top', 'bottom'].includes(ev.propertyName)) {
-                    this.#menuLinks[0]?.focus();
+                    // A submenu closed during its transition leaves the focus alone.
+                    if (this.#asideElement.classList.contains('open') === true) {
+                        this.#menuLinks[0]?.focus();
+                    }
                     this.#asideElement.removeEventListener('transitionend', onTransitionEnd);
                 }
             };
@@ -293,6 +296,7 @@ export class MenuManager {
         this.#submenus = new Map();
 
         document.addEventListener('click', (e) => this.#handleBodyClick(e), true);
+        document.addEventListener('keydown', (e) => this.#handleEscape(e), true);
     }
 
     // ----------------------------------------------------------------------
@@ -489,6 +493,29 @@ export class MenuManager {
 
         // Remove transient state flags
         this.#navElement.classList.remove('submenu-active');
+    }
+
+    // ----------------------------------------------------------------------
+
+    /**
+     * Close the open submenu with the Escape key (WCAG 2.1.2).
+     *
+     * The focus goes back to the button which opened the submenu.
+     *
+     * @private
+     * @param {KeyboardEvent} event - The keyboard event.
+     * @returns {void}
+     */
+    #handleEscape(event) {
+        if (event.key !== 'Escape') return;
+
+        for (const [submenu, toggle] of this.#submenus) {
+            if (toggle.getAttribute('aria-expanded') === 'true') {
+                submenu.closeSubmenu();
+                toggle.setAttribute('aria-expanded', 'false');
+                toggle.focus();
+            }
+        }
     }
 
     // ----------------------------------------------------------------------

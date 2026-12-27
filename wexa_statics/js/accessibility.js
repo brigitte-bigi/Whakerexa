@@ -7,7 +7,7 @@ import { icons } from './customize/icons.js';
 :author: Brigitte Bigi
 :contributor: Florian Lopitaux
 :contact: contact@sppas.org
-:summary: A class to manage the color and contrast modes of the body.
+:summary: A class to manage the dark, contrast and enhanced modes of a page.
 
 -------------------------------------------------------------------------
 
@@ -36,19 +36,21 @@ This banner notice must not be removed.
 */
 
 /**
- * Manage the color and contrast accessibility modes of a web application.
+ * Manage the dark, contrast and enhanced accessibility modes of a web application.
  *
- * The AccessibilityManager controls two orthogonal binary modes:
- *   - color mode: light (default) or dark, toggled with switchColorScheme().
+ * The AccessibilityManager controls three orthogonal binary modes:
+ *   - dark mode: light (default) or dark, toggled with switchDarkScheme().
  *   - contrast mode: normal (default) or high-contrast, toggled with switchContrastScheme().
+ *   - enhanced mode: normal (default) or enhanced colors, toggled with switchEnhancedScheme().
  *
  * CSS themes (wexa_theme_*.css) are loaded statically and are not managed here.
- * This class only applies the two mode classes to <body>, propagates them via
+ * This class only applies the three mode classes to <body>, propagates them via
  * URL parameters across pages, and synchronizes state with the server.
  *
  * @example
- * Wexa.accessibility.switchColorScheme();    // toggle dark mode
+ * Wexa.accessibility.switchDarkScheme();     // toggle dark mode
  * Wexa.accessibility.switchContrastScheme(); // toggle contrast mode
+ * Wexa.accessibility.switchEnhancedScheme(); // toggle enhanced mode
  */
 export class AccessibilityManager extends BaseManager {
 
@@ -56,9 +58,10 @@ export class AccessibilityManager extends BaseManager {
     // FIELDS
     // -----------------------------------------------------------------------
 
-    #activatedColor;
+    #activatedDark;
     #activatedContrast;
-    #colorModeSuspendedForPaper;
+    #activatedEnhanced;
+    #darkModeSuspendedForPaper;
 
     // -----------------------------------------------------------------------
     // CONSTRUCTOR
@@ -67,7 +70,7 @@ export class AccessibilityManager extends BaseManager {
     /**
     * Create a new AccessibilityManager instance.
     *
-    * Initializes both modes to their default (inactive) state and registers
+    * Initializes the modes to their default (inactive) state and registers
     * three onload functions: class restoration from URL, link customization,
     * and form submit customization.
     *
@@ -76,9 +79,10 @@ export class AccessibilityManager extends BaseManager {
     */
     constructor() {
         super();
-        this.#activatedColor = "";
+        this.#activatedDark = "";
         this.#activatedContrast = "";
-        this.#colorModeSuspendedForPaper = false;
+        this.#activatedEnhanced = "";
+        this.#darkModeSuspendedForPaper = false;
 
         OnLoadManager.addLoadFunction(this.#loadBodyClasses.bind(this));
         OnLoadManager.addLoadFunction(this.#setAllLinksCustom.bind(this));
@@ -87,29 +91,31 @@ export class AccessibilityManager extends BaseManager {
 
         // Paper is light. Held here rather than in every stylesheet, so that a
         // theme never has to know that printing exists.
-        window.addEventListener('beforeprint', this.#leaveColorModeForPaper.bind(this));
-        window.addEventListener('afterprint', this.#restoreColorModeAfterPaper.bind(this));
+        window.addEventListener('beforeprint', this.#leaveDarkModeForPaper.bind(this));
+        window.addEventListener('afterprint', this.#restoreDarkModeAfterPaper.bind(this));
     }
 
     // -----------------------------------------------------------------------
     // STATIC CONSTANTS
     // -----------------------------------------------------------------------
 
-    static get COLOR_MODE()              { return "dark"; }
+    static get DARK_MODE()               { return "dark"; }
     static get CONTRAST_MODE()           { return "contrast"; }
-    static get COLOR_PARAMETER_NAME()    { return "wexa_color"; }
+    static get ENHANCED_MODE()           { return "enhanced"; }
+    static get DARK_PARAMETER_NAME()     { return "wexa_dark"; }
     static get CONTRAST_PARAMETER_NAME() { return "wexa_contrast"; }
+    static get ENHANCED_PARAMETER_NAME() { return "wexa_enhanced"; }
 
     // -----------------------------------------------------------------------
     // GETTERS
     // -----------------------------------------------------------------------
 
     /**
-     * The currently active color mode class, or "" when light (default).
+     * The currently active dark mode class, or "" when light (default).
      * @returns {string}
      */
-    get activatedColorMode() {
-        return this.#activatedColor;
+    get activatedDarkMode() {
+        return this.#activatedDark;
     }
 
     // -----------------------------------------------------------------------
@@ -123,30 +129,40 @@ export class AccessibilityManager extends BaseManager {
     }
 
     // -----------------------------------------------------------------------
+
+    /**
+     * The currently active enhanced mode class, or "" when normal (default).
+     * @returns {string}
+     */
+    get activatedEnhancedMode() {
+        return this.#activatedEnhanced;
+    }
+
+    // -----------------------------------------------------------------------
     // PUBLIC METHODS
     // -----------------------------------------------------------------------
 
     /**
-    * Toggle between light (default) and dark color mode.
+    * Toggle between light (default) and dark mode.
     *
-    * Adds or removes the "dark" class on <body>, updates the color mode
+    * Adds or removes the "dark" class on <body>, updates the dark mode
     * button state, and notifies the server via a POST event.
     *
     * @async
     * @returns {Promise<void>}
     */
-    async switchColorScheme() {
-        if (this.#activatedColor === "") {
-            this.#activatedColor = AccessibilityManager.COLOR_MODE;
-            document.documentElement.classList.add(AccessibilityManager.COLOR_MODE);
+    async switchDarkScheme() {
+        if (this.#activatedDark === "") {
+            this.#activatedDark = AccessibilityManager.DARK_MODE;
+            document.documentElement.classList.add(AccessibilityManager.DARK_MODE);
         } else {
-            this.#activatedColor = "";
-            document.documentElement.classList.remove(AccessibilityManager.COLOR_MODE);
+            this.#activatedDark = "";
+            document.documentElement.classList.remove(AccessibilityManager.DARK_MODE);
         }
 
-        this.#updateButtonState('btn-color');
+        this.#updateButtonState('btn-dark');
         this.#updateUrl();
-        await this.postEvents({"accessibility_color": this.#activatedColor});
+        await this.postEvents({"accessibility_dark": this.#activatedDark});
     }
 
     // -----------------------------------------------------------------------
@@ -172,6 +188,31 @@ export class AccessibilityManager extends BaseManager {
         this.#updateButtonState('btn-contrast');
         this.#updateUrl();
         await this.postEvents({"accessibility_contrast": this.#activatedContrast});
+    }
+
+    // -----------------------------------------------------------------------
+
+    /**
+     * Toggle between normal (default) and enhanced colors.
+     *
+     * Adds or removes the "enhanced" class on the root element, updates the
+     * enhanced button state, and notifies the server via a POST event.
+     *
+     * @async
+     * @returns {Promise<void>}
+     */
+    async switchEnhancedScheme() {
+        if (this.#activatedEnhanced === "") {
+            this.#activatedEnhanced = AccessibilityManager.ENHANCED_MODE;
+            document.documentElement.classList.add(AccessibilityManager.ENHANCED_MODE);
+        } else {
+            this.#activatedEnhanced = "";
+            document.documentElement.classList.remove(AccessibilityManager.ENHANCED_MODE);
+        }
+
+        this.#updateButtonState('btn-enhanced');
+        this.#updateUrl();
+        await this.postEvents({"accessibility_enhanced": this.#activatedEnhanced});
     }
 
     // -----------------------------------------------------------------------
@@ -212,7 +253,7 @@ export class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
 
     /**
-     * Append accessibility parameters (color and contrast) to a given URL.
+     * Append accessibility parameters (dark, contrast and enhanced) to a given URL.
      *
      * All parameters present in the current page URL are forwarded first, so
      * that parameters owned by other managers (e.g. wexa_theme from ThemeManager)
@@ -244,16 +285,22 @@ export class AccessibilityManager extends BaseManager {
             customUrl.searchParams.set(key, value);
         }
 
-        if (this.#activatedColor !== '') {
-            customUrl.searchParams.set(AccessibilityManager.COLOR_PARAMETER_NAME, this.#activatedColor);
+        if (this.#activatedDark !== '') {
+            customUrl.searchParams.set(AccessibilityManager.DARK_PARAMETER_NAME, this.#activatedDark);
         } else {
-            customUrl.searchParams.delete(AccessibilityManager.COLOR_PARAMETER_NAME);
+            customUrl.searchParams.delete(AccessibilityManager.DARK_PARAMETER_NAME);
         }
 
         if (this.#activatedContrast !== '') {
             customUrl.searchParams.set(AccessibilityManager.CONTRAST_PARAMETER_NAME, this.#activatedContrast);
         } else {
             customUrl.searchParams.delete(AccessibilityManager.CONTRAST_PARAMETER_NAME);
+        }
+
+        if (this.#activatedEnhanced !== '') {
+            customUrl.searchParams.set(AccessibilityManager.ENHANCED_PARAMETER_NAME, this.#activatedEnhanced);
+        } else {
+            customUrl.searchParams.delete(AccessibilityManager.ENHANCED_PARAMETER_NAME);
         }
 
         return customUrl.href;
@@ -264,7 +311,7 @@ export class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
 
     /**
-     * Leave the dark color mode while the document is being printed.
+     * Leave the dark mode while the document is being printed.
      *
      * A dark palette is meant for a screen: on paper it wastes ink and the
      * colors chosen against a dark background lose their contrast. The class
@@ -273,32 +320,32 @@ export class AccessibilityManager extends BaseManager {
      *
      * @returns {void}
      */
-    #leaveColorModeForPaper() {
-        if (this.#activatedColor === "") {
+    #leaveDarkModeForPaper() {
+        if (this.#activatedDark === "") {
             return;
         }
-        document.documentElement.classList.remove(AccessibilityManager.COLOR_MODE);
-        this.#colorModeSuspendedForPaper = true;
+        document.documentElement.classList.remove(AccessibilityManager.DARK_MODE);
+        this.#darkModeSuspendedForPaper = true;
     }
 
     // -----------------------------------------------------------------------
 
     /**
-     * Restore the dark color mode once the print job is over.
+     * Restore the dark mode once the print job is over.
      *
      * @returns {void}
      */
-    #restoreColorModeAfterPaper() {
-        if (this.#colorModeSuspendedForPaper === false) {
+    #restoreDarkModeAfterPaper() {
+        if (this.#darkModeSuspendedForPaper === false) {
             return;
         }
-        document.documentElement.classList.add(AccessibilityManager.COLOR_MODE);
-        this.#colorModeSuspendedForPaper = false;
+        document.documentElement.classList.add(AccessibilityManager.DARK_MODE);
+        this.#darkModeSuspendedForPaper = false;
     }
     // -----------------------------------------------------------------------
 
     /**
-     * Restore color and contrast modes from URL parameters on page load.
+     * Restore dark, contrast and enhanced modes from URL parameters on page load.
      * @private
      * @async
      * @returns {Promise<void>}
@@ -307,14 +354,14 @@ export class AccessibilityManager extends BaseManager {
         const params = new URLSearchParams(window.location.search);
         const events = {};
 
-        if (params.has(AccessibilityManager.COLOR_PARAMETER_NAME)) {
-            const colorParam = params.get(AccessibilityManager.COLOR_PARAMETER_NAME).toLowerCase();
-            if (colorParam === AccessibilityManager.COLOR_MODE) {
-                this.#activatedColor = colorParam;
-                document.documentElement.classList.add(colorParam);
-                events.accessibility_color = this.#activatedColor;
+        if (params.has(AccessibilityManager.DARK_PARAMETER_NAME)) {
+            const darkParam = params.get(AccessibilityManager.DARK_PARAMETER_NAME).toLowerCase();
+            if (darkParam === AccessibilityManager.DARK_MODE) {
+                this.#activatedDark = darkParam;
+                document.documentElement.classList.add(darkParam);
+                events.accessibility_dark = this.#activatedDark;
             } else {
-                console.log(AccessibilityManager.COLOR_PARAMETER_NAME + " unknown value: " + colorParam);
+                console.log(AccessibilityManager.DARK_PARAMETER_NAME + " unknown value: " + darkParam);
             }
         }
 
@@ -328,6 +375,19 @@ export class AccessibilityManager extends BaseManager {
                 console.log(AccessibilityManager.CONTRAST_PARAMETER_NAME + " unknown value: " + contrastParam);
             }
         }
+
+        if (params.has(AccessibilityManager.ENHANCED_PARAMETER_NAME)) {
+            const enhancedParam = params.get(AccessibilityManager.ENHANCED_PARAMETER_NAME).toLowerCase();
+            if (enhancedParam === AccessibilityManager.ENHANCED_MODE) {
+                this.#activatedEnhanced = enhancedParam;
+                document.documentElement.classList.add(enhancedParam);
+                events.accessibility_enhanced = this.#activatedEnhanced;
+            } else {
+                console.log(AccessibilityManager.ENHANCED_PARAMETER_NAME + " unknown value: " + enhancedParam);
+            }
+        }
+
+        this.#showButtonStates();
 
         if (Object.keys(events).length > 0) {
             await this.postEvents(events);
@@ -413,7 +473,7 @@ export class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
 
     /**
-     * Inject inline SVG icons into btn-contrast and btn-color if they are empty.
+     * Inject inline SVG icons into btn-contrast, btn-enhanced and btn-dark if they are empty.
      * Inline SVG is required so that stroke/fill currentColor inherits from CSS color.
      *
      * @async
@@ -422,14 +482,15 @@ export class AccessibilityManager extends BaseManager {
      */
     async #injectButtonIcons() {
         await icons.inject(document.getElementById('btn-contrast'), 'contrast');
-        await icons.inject(document.getElementById('btn-color'), 'color');
+        await icons.inject(document.getElementById('btn-enhanced'), 'enhanced');
+        await icons.inject(document.getElementById('btn-dark'), 'dark');
     }
 
     // -----------------------------------------------------------------------
 
     /**
      * Reflect the current accessibility state in the browser URL without reloading.
-     * Ensures that a page reload restores both color and contrast modes.
+     * Ensures that a page reload restores the dark, contrast and enhanced modes.
      * @private
      */
     #updateUrl() {
@@ -439,9 +500,24 @@ export class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
 
     /**
+     * Update the aria-pressed state of the mode buttons the page has.
+     * @private
+     * @returns {void}
+     */
+    #showButtonStates() {
+        ['btn-contrast', 'btn-enhanced', 'btn-dark'].forEach(buttonId => {
+            if (document.getElementById(buttonId) !== null) {
+                this.#updateButtonState(buttonId);
+            }
+        });
+    }
+
+    // -----------------------------------------------------------------------
+
+    /**
      * Update the aria-pressed state of a mode toggle button.
      * @private
-     * @param {string} buttonId - 'btn-contrast' or 'btn-color'.
+     * @param {string} buttonId - 'btn-contrast', 'btn-enhanced' or 'btn-dark'.
      */
     #updateButtonState(buttonId) {
         const btn = document.getElementById(buttonId);
@@ -449,7 +525,8 @@ export class AccessibilityManager extends BaseManager {
 
         let pressed = false;
         if (buttonId === 'btn-contrast') { pressed = this.#activatedContrast !== ''; }
-        else if (buttonId === 'btn-color') { pressed = this.#activatedColor !== ''; }
+        else if (buttonId === 'btn-enhanced') { pressed = this.#activatedEnhanced !== ''; }
+        else if (buttonId === 'btn-dark') { pressed = this.#activatedDark !== ''; }
         else { console.error(`Unknown button id: ${buttonId}.`); return; }
 
         btn.setAttribute('aria-pressed', String(pressed));

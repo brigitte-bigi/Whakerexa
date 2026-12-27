@@ -69,6 +69,12 @@
         <li><code>IconManager</code>, which never raises</li>
     </ul>
 
+    <p>Of the accessibility:</p>
+
+    <ul>
+        <li>The enhanced mode, with <code>AccessibilityManager</code> and <code>AccessibilityNav</code></li>
+    </ul>
+
 </main>
 
 <!-- UnitTest is a plain class, loaded before anything uses it. -->
@@ -199,6 +205,19 @@
     await import('./icon_placerTest.js');
     await import('./icon_registerTest.js');
     await import('./icon_managerTest.js');
+</script>
+
+<script type="module">
+    import { AccessibilityManager } from '../accessibility.js';
+    import { AccessibilityNav } from '../accessibility_nav.js';
+    import { MenuManager } from '../menu.js';
+
+    window.AccessibilityManager = AccessibilityManager;
+    window.AccessibilityNav = AccessibilityNav;
+    window.MenuManager = MenuManager;
+
+    await import('./enhancedTest.js');
+    await import('./menuTest.js');
 </script>
 
 </body>

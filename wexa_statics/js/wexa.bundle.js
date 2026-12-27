@@ -1,4 +1,4 @@
-// Bundle automatically generated on 2026-10-25 09:27:06
+// Bundle automatically generated on 2026-12-27 17:48:22
 
 // ---------------- logger.js ---------------
 class WexaLogger {
@@ -2200,57 +2200,65 @@ class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
     // FIELDS
     // -----------------------------------------------------------------------
-    #activatedColor;
+    #activatedDark;
     #activatedContrast;
-    #colorModeSuspendedForPaper;
+    #activatedEnhanced;
+    #darkModeSuspendedForPaper;
     // -----------------------------------------------------------------------
     // CONSTRUCTOR
     // -----------------------------------------------------------------------
     constructor() {
         super();
-        this.#activatedColor = "";
+        this.#activatedDark = "";
         this.#activatedContrast = "";
-        this.#colorModeSuspendedForPaper = false;
+        this.#activatedEnhanced = "";
+        this.#darkModeSuspendedForPaper = false;
         OnLoadManager.addLoadFunction(this.#loadBodyClasses.bind(this));
         OnLoadManager.addLoadFunction(this.#setAllLinksCustom.bind(this));
         OnLoadManager.addLoadFunction(this.#setSubmitCustom.bind(this));
         OnLoadManager.addLoadFunction(this.#injectButtonIcons.bind(this));
         // Paper is light. Held here rather than in every stylesheet, so that a
         // theme never has to know that printing exists.
-        window.addEventListener('beforeprint', this.#leaveColorModeForPaper.bind(this));
-        window.addEventListener('afterprint', this.#restoreColorModeAfterPaper.bind(this));
+        window.addEventListener('beforeprint', this.#leaveDarkModeForPaper.bind(this));
+        window.addEventListener('afterprint', this.#restoreDarkModeAfterPaper.bind(this));
     }
     // -----------------------------------------------------------------------
     // STATIC CONSTANTS
     // -----------------------------------------------------------------------
-    static get COLOR_MODE()              { return "dark"; }
+    static get DARK_MODE()               { return "dark"; }
     static get CONTRAST_MODE()           { return "contrast"; }
-    static get COLOR_PARAMETER_NAME()    { return "wexa_color"; }
+    static get ENHANCED_MODE()           { return "enhanced"; }
+    static get DARK_PARAMETER_NAME()     { return "wexa_dark"; }
     static get CONTRAST_PARAMETER_NAME() { return "wexa_contrast"; }
+    static get ENHANCED_PARAMETER_NAME() { return "wexa_enhanced"; }
     // -----------------------------------------------------------------------
     // GETTERS
     // -----------------------------------------------------------------------
-    get activatedColorMode() {
-        return this.#activatedColor;
+    get activatedDarkMode() {
+        return this.#activatedDark;
     }
     // -----------------------------------------------------------------------
     get activatedContrastMode() {
         return this.#activatedContrast;
     }
     // -----------------------------------------------------------------------
+    get activatedEnhancedMode() {
+        return this.#activatedEnhanced;
+    }
+    // -----------------------------------------------------------------------
     // PUBLIC METHODS
     // -----------------------------------------------------------------------
-    async switchColorScheme() {
-        if (this.#activatedColor === "") {
-            this.#activatedColor = AccessibilityManager.COLOR_MODE;
-            document.documentElement.classList.add(AccessibilityManager.COLOR_MODE);
+    async switchDarkScheme() {
+        if (this.#activatedDark === "") {
+            this.#activatedDark = AccessibilityManager.DARK_MODE;
+            document.documentElement.classList.add(AccessibilityManager.DARK_MODE);
         } else {
-            this.#activatedColor = "";
-            document.documentElement.classList.remove(AccessibilityManager.COLOR_MODE);
+            this.#activatedDark = "";
+            document.documentElement.classList.remove(AccessibilityManager.DARK_MODE);
         }
-        this.#updateButtonState('btn-color');
+        this.#updateButtonState('btn-dark');
         this.#updateUrl();
-        await this.postEvents({"accessibility_color": this.#activatedColor});
+        await this.postEvents({"accessibility_dark": this.#activatedDark});
     }
     // -----------------------------------------------------------------------
     async switchContrastScheme() {
@@ -2264,6 +2272,19 @@ class AccessibilityManager extends BaseManager {
         this.#updateButtonState('btn-contrast');
         this.#updateUrl();
         await this.postEvents({"accessibility_contrast": this.#activatedContrast});
+    }
+    // -----------------------------------------------------------------------
+    async switchEnhancedScheme() {
+        if (this.#activatedEnhanced === "") {
+            this.#activatedEnhanced = AccessibilityManager.ENHANCED_MODE;
+            document.documentElement.classList.add(AccessibilityManager.ENHANCED_MODE);
+        } else {
+            this.#activatedEnhanced = "";
+            document.documentElement.classList.remove(AccessibilityManager.ENHANCED_MODE);
+        }
+        this.#updateButtonState('btn-enhanced');
+        this.#updateUrl();
+        await this.postEvents({"accessibility_enhanced": this.#activatedEnhanced});
     }
     // -----------------------------------------------------------------------
     goToLink(element, openInNewTab = false) {
@@ -2305,48 +2326,53 @@ class AccessibilityManager extends BaseManager {
             }
             customUrl.searchParams.set(key, value);
         }
-        if (this.#activatedColor !== '') {
-            customUrl.searchParams.set(AccessibilityManager.COLOR_PARAMETER_NAME, this.#activatedColor);
+        if (this.#activatedDark !== '') {
+            customUrl.searchParams.set(AccessibilityManager.DARK_PARAMETER_NAME, this.#activatedDark);
         } else {
-            customUrl.searchParams.delete(AccessibilityManager.COLOR_PARAMETER_NAME);
+            customUrl.searchParams.delete(AccessibilityManager.DARK_PARAMETER_NAME);
         }
         if (this.#activatedContrast !== '') {
             customUrl.searchParams.set(AccessibilityManager.CONTRAST_PARAMETER_NAME, this.#activatedContrast);
         } else {
             customUrl.searchParams.delete(AccessibilityManager.CONTRAST_PARAMETER_NAME);
         }
+        if (this.#activatedEnhanced !== '') {
+            customUrl.searchParams.set(AccessibilityManager.ENHANCED_PARAMETER_NAME, this.#activatedEnhanced);
+        } else {
+            customUrl.searchParams.delete(AccessibilityManager.ENHANCED_PARAMETER_NAME);
+        }
         return customUrl.href;
     }
     // -----------------------------------------------------------------------
     // PRIVATE METHODS
     // -----------------------------------------------------------------------
-    #leaveColorModeForPaper() {
-        if (this.#activatedColor === "") {
+    #leaveDarkModeForPaper() {
+        if (this.#activatedDark === "") {
             return;
         }
-        document.documentElement.classList.remove(AccessibilityManager.COLOR_MODE);
-        this.#colorModeSuspendedForPaper = true;
+        document.documentElement.classList.remove(AccessibilityManager.DARK_MODE);
+        this.#darkModeSuspendedForPaper = true;
     }
     // -----------------------------------------------------------------------
-    #restoreColorModeAfterPaper() {
-        if (this.#colorModeSuspendedForPaper === false) {
+    #restoreDarkModeAfterPaper() {
+        if (this.#darkModeSuspendedForPaper === false) {
             return;
         }
-        document.documentElement.classList.add(AccessibilityManager.COLOR_MODE);
-        this.#colorModeSuspendedForPaper = false;
+        document.documentElement.classList.add(AccessibilityManager.DARK_MODE);
+        this.#darkModeSuspendedForPaper = false;
     }
     // -----------------------------------------------------------------------
     async #loadBodyClasses() {
         const params = new URLSearchParams(window.location.search);
         const events = {};
-        if (params.has(AccessibilityManager.COLOR_PARAMETER_NAME)) {
-            const colorParam = params.get(AccessibilityManager.COLOR_PARAMETER_NAME).toLowerCase();
-            if (colorParam === AccessibilityManager.COLOR_MODE) {
-                this.#activatedColor = colorParam;
-                document.documentElement.classList.add(colorParam);
-                events.accessibility_color = this.#activatedColor;
+        if (params.has(AccessibilityManager.DARK_PARAMETER_NAME)) {
+            const darkParam = params.get(AccessibilityManager.DARK_PARAMETER_NAME).toLowerCase();
+            if (darkParam === AccessibilityManager.DARK_MODE) {
+                this.#activatedDark = darkParam;
+                document.documentElement.classList.add(darkParam);
+                events.accessibility_dark = this.#activatedDark;
             } else {
-                console.log(AccessibilityManager.COLOR_PARAMETER_NAME + " unknown value: " + colorParam);
+                console.log(AccessibilityManager.DARK_PARAMETER_NAME + " unknown value: " + darkParam);
             }
         }
         if (params.has(AccessibilityManager.CONTRAST_PARAMETER_NAME)) {
@@ -2359,6 +2385,17 @@ class AccessibilityManager extends BaseManager {
                 console.log(AccessibilityManager.CONTRAST_PARAMETER_NAME + " unknown value: " + contrastParam);
             }
         }
+        if (params.has(AccessibilityManager.ENHANCED_PARAMETER_NAME)) {
+            const enhancedParam = params.get(AccessibilityManager.ENHANCED_PARAMETER_NAME).toLowerCase();
+            if (enhancedParam === AccessibilityManager.ENHANCED_MODE) {
+                this.#activatedEnhanced = enhancedParam;
+                document.documentElement.classList.add(enhancedParam);
+                events.accessibility_enhanced = this.#activatedEnhanced;
+            } else {
+                console.log(AccessibilityManager.ENHANCED_PARAMETER_NAME + " unknown value: " + enhancedParam);
+            }
+        }
+        this.#showButtonStates();
         if (Object.keys(events).length > 0) {
             await this.postEvents(events);
         }
@@ -2408,11 +2445,20 @@ class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
     async #injectButtonIcons() {
         await icons.inject(document.getElementById('btn-contrast'), 'contrast');
-        await icons.inject(document.getElementById('btn-color'), 'color');
+        await icons.inject(document.getElementById('btn-enhanced'), 'enhanced');
+        await icons.inject(document.getElementById('btn-dark'), 'dark');
     }
     // -----------------------------------------------------------------------
     #updateUrl() {
         history.replaceState(null, '', this.setUrlWithParameters(window.location.href));
+    }
+    // -----------------------------------------------------------------------
+    #showButtonStates() {
+        ['btn-contrast', 'btn-enhanced', 'btn-dark'].forEach(buttonId => {
+            if (document.getElementById(buttonId) !== null) {
+                this.#updateButtonState(buttonId);
+            }
+        });
     }
     // -----------------------------------------------------------------------
     #updateButtonState(buttonId) {
@@ -2420,7 +2466,8 @@ class AccessibilityManager extends BaseManager {
         if (btn === null) { console.error(`Button not found: ${buttonId}.`); return; }
         let pressed = false;
         if (buttonId === 'btn-contrast') { pressed = this.#activatedContrast !== ''; }
-        else if (buttonId === 'btn-color') { pressed = this.#activatedColor !== ''; }
+        else if (buttonId === 'btn-enhanced') { pressed = this.#activatedEnhanced !== ''; }
+        else if (buttonId === 'btn-dark') { pressed = this.#activatedDark !== ''; }
         else { console.error(`Unknown button id: ${buttonId}.`); return; }
         btn.setAttribute('aria-pressed', String(pressed));
     }
@@ -2434,9 +2481,10 @@ window.Wexa.AccessibilityManager = AccessibilityManager;
 // ---------------- accessibility_nav.js ---------------
 'use strict';
 const NAV_WORDING = {
-    theme: { label: 'Switch theme', title: 'Switch theme' },
+    theme: { label: 'Next theme', title: 'Next theme' },
     contrast: { label: 'Switch contrast', title: 'Switch contrast' },
-    color: { label: 'Switch light and dark', title: 'Switch light and dark' }
+    enhanced: { label: 'Switch enhanced colors', title: 'Switch enhanced colors' },
+    dark: { label: 'Switch dark', title: 'Switch dark' }
 };
 class AccessibilityNav {
     #shown;
@@ -2444,7 +2492,8 @@ class AccessibilityNav {
         this.#shown = {
             theme: shown.theme !== false,
             contrast: shown.contrast !== false,
-            color: shown.color !== false
+            enhanced: shown.enhanced === true,
+            dark: shown.dark !== false
         };
     }
     // -----------------------------------------------------------------------
@@ -2473,14 +2522,21 @@ class AccessibilityNav {
             nav.appendChild(await this.#button(
                 'btn-contrast', 'menuitem accessibility', 'contrast', wording.label,
                 () => this.#accessibility('switchContrastScheme'),
-                { ariaPressed: 'false', title: wording.title }));
+                { ariaPressed: this.#pressed('activatedContrastMode'), title: wording.title }));
         }
-        if (this.#shown.color === true) {
-            const wording = this.#wordingOf(options, 'color');
+        if (this.#shown.enhanced === true) {
+            const wording = this.#wordingOf(options, 'enhanced');
             nav.appendChild(await this.#button(
-                'btn-color', 'menuitem accessibility', 'color', wording.label,
-                () => this.#accessibility('switchColorScheme'),
-                { ariaPressed: 'false', title: wording.title }));
+                'btn-enhanced', 'menuitem accessibility', 'enhanced', wording.label,
+                () => this.#accessibility('switchEnhancedScheme'),
+                { ariaPressed: this.#pressed('activatedEnhancedMode'), title: wording.title }));
+        }
+        if (this.#shown.dark === true) {
+            const wording = this.#wordingOf(options, 'dark');
+            nav.appendChild(await this.#button(
+                'btn-dark', 'menuitem accessibility', 'dark', wording.label,
+                () => this.#accessibility('switchDarkScheme'),
+                { ariaPressed: this.#pressed('activatedDarkMode'), title: wording.title }));
         }
         return nav;
     }
@@ -2513,6 +2569,16 @@ class AccessibilityNav {
         button.innerHTML = await icons.get(iconName);
         button.addEventListener('click', onClick);
         return button;
+    }
+    // -----------------------------------------------------------------------
+    #pressed(which) {
+        const manager = window.Wexa !== undefined && window.Wexa !== null
+            ? window.Wexa.accessibility
+            : null;
+        if (manager === null || manager === undefined) {
+            return 'false';
+        }
+        return String(manager[which] !== undefined && manager[which] !== '');
     }
     // -----------------------------------------------------------------------
     #accessibility(what) {
@@ -2579,7 +2645,10 @@ class SubMenuManager {
             document.addEventListener('keydown', this._focusTrapHandler, true);
             const onTransitionEnd = (ev) => {
                 if (['left', 'right', 'top', 'bottom'].includes(ev.propertyName)) {
-                    this.#menuLinks[0]?.focus();
+                    // A submenu closed during its transition leaves the focus alone.
+                    if (this.#asideElement.classList.contains('open') === true) {
+                        this.#menuLinks[0]?.focus();
+                    }
                     this.#asideElement.removeEventListener('transitionend', onTransitionEnd);
                 }
             };
@@ -2664,6 +2733,7 @@ class MenuManager {
         // Dictionary of registered submenus.
         this.#submenus = new Map();
         document.addEventListener('click', (e) => this.#handleBodyClick(e), true);
+        document.addEventListener('keydown', (e) => this.#handleEscape(e), true);
     }
     // ----------------------------------------------------------------------
     registerSubmenu(asideId, toggleButtonId) {
@@ -2776,6 +2846,17 @@ class MenuManager {
         }
         // Remove transient state flags
         this.#navElement.classList.remove('submenu-active');
+    }
+    // ----------------------------------------------------------------------
+    #handleEscape(event) {
+        if (event.key !== 'Escape') return;
+        for (const [submenu, toggle] of this.#submenus) {
+            if (toggle.getAttribute('aria-expanded') === 'true') {
+                submenu.closeSubmenu();
+                toggle.setAttribute('aria-expanded', 'false');
+                toggle.focus();
+            }
+        }
     }
     // ----------------------------------------------------------------------
     #updateMobileState(checkbox, button) {
@@ -4022,7 +4103,6 @@ const REFERENCE_FILES = [
     'close.svg',
     'cloud-off.svg',
     'cloud.svg',
-    'color.svg',
     'compas.svg',
     'compress.svg',
     'congrats.svg',
@@ -4032,12 +4112,14 @@ const REFERENCE_FILES = [
     'cursor-hand.svg',
     'cursor-text.svg',
     'cursor.svg',
+    'dark.svg',
     'dashboard.svg',
     'delete.svg',
     'discovery.svg',
     'dislike.svg',
     'download.svg',
     'edit.svg',
+    'enhanced.svg',
     'error.svg',
     'export.svg',
     'external-link.svg',
@@ -4060,6 +4142,7 @@ const REFERENCE_FILES = [
     'half-checked.svg',
     'heart.svg',
     'help.svg',
+    'histogram.svg',
     'house.svg',
     'image.svg',
     'import.svg',
@@ -4125,12 +4208,14 @@ const REFERENCE_FILES = [
     'tag.svg',
     'target.svg',
     'text.svg',
+    'textformat.svg',
     'theme.svg',
     'unchecked.svg',
     'undo.svg',
     'upload.svg',
     'user.svg',
     'valid.svg',
+    'venn.svg',
     'video-off.svg',
     'video.svg',
     'volume-high.svg',
@@ -4459,7 +4544,7 @@ class Poster {
         this.#shown = {
             theme: shown.theme !== false,
             contrast: shown.contrast !== false,
-            color: shown.color !== false
+            dark: shown.dark !== false
         };
         this.#nav = null;
         this.#keyboard = null;
@@ -6941,22 +7026,23 @@ IconReader.gather('mono-svg', 'clock', "<svg xmlns=\"http://www.w3.org/2000/svg\
 IconReader.gather('mono-svg', 'close', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <line x1=\"9\" y1=\"9\" x2=\"23\" y2=\"23\" />\n  <line x1=\"23\" y1=\"9\" x2=\"9\" y2=\"23\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'cloud-off', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M9 25a6 6 0 0 1 0-12 8 8 0 0 1 15-2 5.5 5.5 0 0 1-1 14H9z\" />\n  <line x1=\"5\" y1=\"5\" x2=\"27\" y2=\"27\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'cloud', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M9 25a6 6 0 0 1 0-12 8 8 0 0 1 15-2 5.5 5.5 0 0 1-1 14H9z\" />\n</svg>\n");
-IconReader.gather('mono-svg', 'color', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" \n\t  fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <!-- Outer circle -->\n  <circle cx=\"16\" cy=\"16\" r=\"13\"/>\n  <!-- Diagonal half fill -->\n  <clipPath id=\"cut\">\n\t<polygon points=\"0,32 32,0 32,32\"/>\n  </clipPath>\n  <circle cx=\"16\" cy=\"16\" r=\"13\" fill=\"currentColor\" clip-path=\"url(#cut)\" stroke=\"none\"/>\n</svg>");
 IconReader.gather('mono-svg', 'compas', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <!-- Outer circle -->\n  <circle cx=\"16\" cy=\"16\" r=\"13\"/>\n\n  <!-- Compass ticks -->\n  <line x1=\"16\" y1=\"2\" x2=\"16\" y2=\"4\"/>\n  <line x1=\"16\" y1=\"28\" x2=\"16\" y2=\"30\"/>\n  <line x1=\"2\" y1=\"16\" x2=\"4\" y2=\"16\"/>\n  <line x1=\"28\" y1=\"16\" x2=\"30\" y2=\"16\"/>\n\n  <!-- Needle (angled ~30\u00b0) -->\n  <polygon points=\"18 8 22 18 14 24 10 14\"/>\n  <circle cx=\"16\" cy=\"16\" r=\"1\"/>\n</svg>\n\n");
 IconReader.gather('mono-svg', 'compress', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <polyline points=\"12 8 6 16 12 24\" />\n  <polyline points=\"20 8 26 16 20 24\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'congrats', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <circle cx=\"16\" cy=\"11\" r=\"8\" />\n  <path d=\"M11 19l-3 8 8-4 8 4-3-8\" />\n</svg>");
 IconReader.gather('mono-svg', 'content', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <circle cx=\"7\" cy=\"16\" r=\"2\" />\n  <circle cx=\"16\" cy=\"16\" r=\"2\" />\n  <circle cx=\"25\" cy=\"16\" r=\"2\" />\n</svg>");
-IconReader.gather('mono-svg', 'contrast', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-label=\"Contrast switcher icon\" stroke-linejoin=\"round\">\n  <path d=\"M2 16s4-8 14-8 14 8 14 8-4 8-14 8S2 16 2 16z\"/>\n  <!-- text x=\"16\" y=\"20\" font-size=\"13\" text-anchor=\"middle\" fill=\"currentColor\" font-family=\"Commissioner, sans-serif\">A</text -->\n  <!-- Letter A drawn with three lines -->\n  <line x1=\"13\" y1=\"20\" x2=\"16\" y2=\"12\"/>\n  <line x1=\"19\" y1=\"20\" x2=\"16\" y2=\"12\"/>\n  <line x1=\"14\" y1=\"18\" x2=\"18\" y2=\"18\"/>\n  \n  <!-- Plus sign (top-left) -->\n  <line x1=\"5.5\" y1=\"5.5\" x2=\"5.5\" y2=\"8.5\"/>\n  <line x1=\"4\" y1=\"7\" x2=\"7\" y2=\"7\"/>\n\n  <!-- Minus sign (bottom-right) -->\n  <line x1=\"25\" y1=\"25\" x2=\"28\" y2=\"25\"/>\n</svg>");
+IconReader.gather('mono-svg', 'contrast', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-label=\"Contrast switcher icon\" stroke-linejoin=\"round\">\n  <!-- Letter A drawn with three lines -->\n  <line x1=\"7\" y1=\"21\" x2=\"13\" y2=\"5\"/>\n  <line x1=\"19\" y1=\"21\" x2=\"13\" y2=\"5\"/>\n  <line x1=\"9\" y1=\"16\" x2=\"17\" y2=\"16\"/>\n\n  <!-- Plus sign (top-right) -->\n  <line x1=\"25\" y1=\"5\" x2=\"25\" y2=\"11\"/>\n  <line x1=\"22\" y1=\"8\" x2=\"28\" y2=\"8\"/>\n\n  <!-- Thick line (bottom) -->\n  <rect x=\"4\" y=\"25\" width=\"24\" height=\"4\" fill=\"currentColor\"/>\n</svg>\n");
 IconReader.gather('mono-svg', 'copy', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"11\" y=\"11\" width=\"16\" height=\"16\" rx=\"2\" />\n  <path d=\"M23 11V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'cursor-hand', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M11 20V9a2.5 2.5 0 0 1 5 0v7\" />\n  <path d=\"M16 13.5a2.5 2.5 0 0 1 5 0V17\" />\n  <path d=\"M21 15.5a2.5 2.5 0 0 1 5 0V22a7 7 0 0 1-7 7h-3a7 7 0 0 1-5-2l-4-4a2.5 2.5 0 0 1 3.5-3.5L11 21\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'cursor-text', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <line x1=\"16\" y1=\"6\" x2=\"16\" y2=\"26\" />\n  <path d=\"M12 6h8\" />\n  <path d=\"M12 26h8\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'cursor', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M8 4l17 14-7.5 1 3.5 7.5-3.5 1.5-3.5-7.5-6 5V4z\" />\n</svg>\n");
+IconReader.gather('mono-svg', 'dark', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" \n\t  fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <!-- Outer circle -->\n  <circle cx=\"16\" cy=\"16\" r=\"13\"/>\n  <!-- Diagonal half fill -->\n  <clipPath id=\"cut\">\n\t<polygon points=\"0,32 32,0 32,32\"/>\n  </clipPath>\n  <circle cx=\"16\" cy=\"16\" r=\"13\" fill=\"currentColor\" clip-path=\"url(#cut)\" stroke=\"none\"/>\n</svg>");
 IconReader.gather('mono-svg', 'dashboard', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"\n     stroke=\"currentColor\"\n     fill=\"none\"\n     stroke-width=\"2\"\n     stroke-linecap=\"round\"\n     stroke-linejoin=\"round\">\n  <rect x=\"5\" y=\"5\" width=\"8\" height=\"21\" rx=\"1\" />\n  <rect x=\"19\" y=\"5\" width=\"8\" height=\"8\" rx=\"1\" />\n  <rect x=\"19\" y=\"19\" width=\"8\" height=\"8\" rx=\"1\" />\n</svg>");
 IconReader.gather('mono-svg', 'delete', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <line x1=\"5\" y1=\"9\" x2=\"27\" y2=\"9\" />\n  <path d=\"M12 9V6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3\" />\n  <path d=\"M8 9l1.5 17a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2L24 9\" />\n  <line x1=\"14\" y1=\"14\" x2=\"14\" y2=\"23\" />\n  <line x1=\"18\" y1=\"14\" x2=\"18\" y2=\"23\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'discovery', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <circle cx=\"9\" cy=\"21\" r=\"6\" />\n  <circle cx=\"23\" cy=\"21\" r=\"6\" />\n  <path d=\"M9 15V8a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v7\" />\n  <path d=\"M17 15V8a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v7\" />\n  <line x1=\"15\" y1=\"19\" x2=\"17\" y2=\"19\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'dislike', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <g transform=\"translate(0, 32) scale(1, -1)\">\n    <path d=\"M10 27V14h4l5-9a3 3 0 0 1 3 4l-1.5 5h6a2 2 0 0 1 2 2.5l-2 8a3 3 0 0 1-3 2.5H10z\" />\n    <rect x=\"4\" y=\"14\" width=\"6\" height=\"13\" rx=\"1.5\" />\n  </g>\n</svg>\n");
 IconReader.gather('mono-svg', 'download', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M16 5v16\"/>\n  <polyline points=\"10 15 16 21 22 15\"/>\n  <line x1=\"6\" y1=\"27\" x2=\"26\" y2=\"27\"/>\n</svg>\n");
 IconReader.gather('mono-svg', 'edit', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M22 4.7a2.8 2.8 0 0 1 4 4L9.3 25.3 4 26.7l1.3-5.3L22 4.7z\" />\n  <line x1=\"19.2\" y1=\"7.5\" x2=\"23.2\" y2=\"11.5\" />\n</svg>\n");
+IconReader.gather('mono-svg', 'enhanced', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <!-- Drop of color -->\n  <path d=\"M13 5C13 5 4 15 4 20a9 9 0 0 0 18 0C22 15 13 5 13 5z\"/>\n  <!-- Its filled half -->\n  <path d=\"M13 5C13 5 22 15 22 20a9 9 0 0 1-9 9z\" fill=\"currentColor\"/>\n\n  <!-- Plus sign (top-right) -->\n  <line x1=\"26\" y1=\"4\" x2=\"26\" y2=\"10\"/>\n  <line x1=\"23\" y1=\"7\" x2=\"29\" y2=\"7\"/>\n</svg>\n");
 IconReader.gather('mono-svg', 'error', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <circle cx=\"16\" cy=\"16\" r=\"13\" />\n  <line x1=\"11\" y1=\"11\" x2=\"21\" y2=\"21\" />\n  <line x1=\"21\" y1=\"11\" x2=\"11\" y2=\"21\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'export', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M27 8V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-1\" />\n  <line x1=\"13\" y1=\"16\" x2=\"29\" y2=\"16\" />\n  <polyline points=\"24 11 29 16 24 21\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'external-link', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M25 18v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h7\" />\n  <polyline points=\"20 5 27 5 27 12\" />\n  <line x1=\"14\" y1=\"18\" x2=\"27\" y2=\"5\" />\n</svg>\n");
@@ -6979,6 +7065,7 @@ IconReader.gather('mono-svg', 'grid-view', "<svg xmlns=\"http://www.w3.org/2000/
 IconReader.gather('mono-svg', 'half-checked', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M10 27H22C24 27 25 27 25 26C26 26 26 26 26 25C27 25 27 24 27 22V10C27 8 27 7 26 7C26 6 26 6 25 6C25 5 24 5 22 5H10C8 5 7 5 7 6C6 6 6 6 6 7C5 7 5 8 5 10V22C5 24 5 25 6 25C6 26 6 26 7 26C7 27 8 27 10 27Z\" />\n  <circle cx=\"16\" cy=\"16\" r=\"3.5\" fill=\"currentColor\" stroke=\"none\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'heart', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M16 28c-4-4-8-8-8-13a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5-4 9-8 13z\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'help', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <circle cx=\"16\" cy=\"16\" r=\"13\" />\n  <path d=\"M12 12a4 4 0 0 1 8 0c0 3-4 3-4 5\" />\n  <circle cx=\"16\" cy=\"23\" r=\"1\" />\n</svg>");
+IconReader.gather('mono-svg', 'histogram', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <!-- Empty bar -->\n  <rect x=\"3\" y=\"17\" width=\"7\" height=\"11\"/>\n  <!-- Half-filled bar -->\n  <rect x=\"12.5\" y=\"11\" width=\"7\" height=\"17\"/>\n  <rect x=\"12.5\" y=\"19.5\" width=\"7\" height=\"8.5\" fill=\"currentColor\"/>\n  <!-- Filled bar -->\n  <rect x=\"22\" y=\"4\" width=\"7\" height=\"24\" fill=\"currentColor\"/>\n</svg>\n");
 IconReader.gather('mono-svg', 'house', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M4 16L16 5l12 11\" />\n  <path d=\"M7 16v9a1 1 0 0 0 1 1h5v-7h5v7h5a1 1 0 0 0 1-1v-9\" />\n</svg>");
 IconReader.gather('mono-svg', 'image', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"4\" y=\"6\" width=\"24\" height=\"20\" rx=\"2\" />\n  <circle cx=\"11\" cy=\"13\" r=\"2\" />\n  <polyline points=\"6 24 13 17 18 22 22 18 26 22\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'import', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M5 8V7a2 2 0 0 1 2-2h18a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-1\" />\n  <line x1=\"3\" y1=\"16\" x2=\"19\" y2=\"16\" />\n  <polyline points=\"14 11 19 16 14 21\" />\n</svg>\n");
@@ -7044,12 +7131,14 @@ IconReader.gather('mono-svg', 'sunrise', "<svg xmlns=\"http://www.w3.org/2000/sv
 IconReader.gather('mono-svg', 'tag', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M5 5h10l12 12-10 10L5 15V5z\" />\n  <circle cx=\"10\" cy=\"10\" r=\"1.5\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'target', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"\n     fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"\n     stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">\n    <circle cx=\"16\" cy=\"16\" r=\"13\"/>\n    <circle cx=\"16\" cy=\"16\" r=\"5\" fill=\"currentColor\" stroke=\"none\"/>\n    <line x1=\"16\" y1=\"3\"  x2=\"16\" y2=\"8\"/>\n    <line x1=\"16\" y1=\"24\" x2=\"16\" y2=\"29\"/>\n    <line x1=\"3\"  y1=\"16\" x2=\"8\"  y2=\"16\"/>\n    <line x1=\"24\" y1=\"16\" x2=\"29\" y2=\"16\"/>\n</svg>\n");
 IconReader.gather('mono-svg', 'text', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <line x1=\"7\" y1=\"7\" x2=\"25\" y2=\"7\" />\n  <line x1=\"16\" y1=\"7\" x2=\"16\" y2=\"26\" />\n  <line x1=\"11\" y1=\"26\" x2=\"21\" y2=\"26\" />\n</svg>\n");
+IconReader.gather('mono-svg', 'textformat', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <!-- Letter A -->\n  <path d=\"M4 25L11 7L18 25\"/>\n  <line x1=\"6.7\" y1=\"18\" x2=\"15.3\" y2=\"18\"/>\n\n  <!-- Three lines, shorter and shorter -->\n  <line x1=\"17\" y1=\"8\" x2=\"28\" y2=\"8\"/>\n  <line x1=\"20\" y1=\"14\" x2=\"28\" y2=\"14\"/>\n  <line x1=\"23\" y1=\"20\" x2=\"28\" y2=\"20\"/>\n</svg>\n");
 IconReader.gather('mono-svg', 'theme', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M16 4C8 4 3 10 3 16s6 12 13 12c2 0 3-1 3-2s-1-2-1-3c0-1 1-2 2-2h2c5 0 7-3 7-6 0-6-6-11-13-11z\" />\n  <circle cx=\"10\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\" />\n  <circle cx=\"16\" cy=\"9\"  r=\"1.8\" fill=\"currentColor\" stroke=\"none\" />\n  <circle cx=\"22\" cy=\"12\" r=\"1.8\" fill=\"currentColor\" stroke=\"none\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'unchecked', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M10 27H22C24 27 25 27 25 26C26 26 26 26 26 25C27 25 27 24 27 22V10C27 8 27 7 26 7C26 6 26 6 25 6C25 5 24 5 22 5H10C8 5 7 5 7 6C6 6 6 6 6 7C5 7 5 8 5 10V22C5 24 5 25 6 25C6 26 6 26 7 26C7 27 8 27 10 27Z\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'undo', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <g transform=\"translate(32, 0) scale(-1, 1)\">\n    <path d=\"M27.3 20a12 12 0 1 1-2.8-12.5L30.7 13.3\" />\n    <polyline points=\"30.7 5.3 30.7 13.3 22.7 13.3\" />\n  </g>\n</svg>\n");
 IconReader.gather('mono-svg', 'upload', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M16 21V5\" />\n  <polyline points=\"10 11 16 5 22 11\" />\n  <line x1=\"6\" y1=\"27\" x2=\"26\" y2=\"27\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'user', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <circle cx=\"16\" cy=\"11\" r=\"5\" />\n  <path d=\"M5 27c0-5 5-8 11-8s11 3 11 8\" />\n</svg>");
 IconReader.gather('mono-svg', 'valid', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <polyline points=\"7 17 12 23 25 9\" />\n</svg>");
+IconReader.gather('mono-svg', 'venn', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <!-- Three sets -->\n  <circle cx=\"16\" cy=\"11\" r=\"8\"/>\n  <circle cx=\"11\" cy=\"20\" r=\"8\"/>\n  <circle cx=\"21\" cy=\"20\" r=\"8\"/>\n  <!-- What they have in common -->\n  <path d=\"M16 13.76A8 8 0 0 1 18.95 18.43A8 8 0 0 1 13.05 18.43A8 8 0 0 1 16 13.76z\" fill=\"currentColor\"/>\n</svg>\n");
 IconReader.gather('mono-svg', 'video-off', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"4\" y=\"8\" width=\"20\" height=\"16\" rx=\"3\" />\n  <polygon points=\"21 13 28 9 28 23 21 19\" />\n  <line x1=\"5\" y1=\"5\" x2=\"27\" y2=\"27\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'video', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"4\" y=\"8\" width=\"20\" height=\"16\" rx=\"3\" />\n  <polygon points=\"21 13 28 9 28 23 21 19\" />\n</svg>");
 IconReader.gather('mono-svg', 'volume-high', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M6 12h5l6-5v18l-6-5H6a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z\" />\n  <path d=\"M20.5 12.5a5 5 0 0 1 0 7\" />\n  <path d=\"M24 10a9 9 0 0 1 0 12\" />\n  <path d=\"M27 7.5a13 13 0 0 1 0 17\" />\n</svg>\n");
@@ -7308,7 +7397,8 @@ class SlidesInitializer {
         const bar = new NavClass({
             theme: this.#themesAttr !== '',
             contrast: true,
-            color: true
+            enhanced: true,
+            dark: true
         });
         return await bar.build({
             id: 'accessibility-controls',

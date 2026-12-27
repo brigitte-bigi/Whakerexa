@@ -83,7 +83,7 @@
  Auto-injected elements (skipped when already present in the HTML)
  -------------------------------------------------------------------------
 
-   #accessibility-controls   nav: theme-switcher + color-scheme button
+   #accessibility-controls   nav: theme, contrast, enhanced and dark buttons
    #progress-container       progress bar wrapper  (skipped if data-progress="false")
    #progress-bar             progress bar fill     (skipped if data-progress="false")
    #overview-container       overview panel
@@ -429,7 +429,8 @@ export default class SlidesInitializer {
         const bar = new NavClass({
             theme: this.#themesAttr !== '',
             contrast: true,
-            color: true
+            enhanced: true,
+            dark: true
         });
 
         return await bar.build({
