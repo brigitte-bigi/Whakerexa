@@ -87,15 +87,15 @@ This banner notice must not be removed.
     /* ------------------------------------------------------------------ */
 
     .width_10 {
-        min-width: 8%;
+        width: 8%;
     }
 
     .width_20 {
-        min-width: 18%;
+        width: 18%;
     }
 
     .width_30 {
-        min-width: 28%;
+        width: 28%;
     }
 
     .width_40 {
@@ -243,7 +243,6 @@ This banner notice must not be removed.
         justify-content: space-evenly;
         row-gap: calc(0.42 * var(--typography-spacing-vertical));
         column-gap: calc(0.62 * var(--typography-spacing-horizontal));
-        flex-wrap: wrap;
     }
 
     .flex-panel > * {
@@ -478,8 +477,8 @@ This banner notice must not be removed.
     .card .card-header {
         text-align: center;
         margin: 0 calc(-1 * var(--card-padding));
-        min-height: calc(3rem * var(--size-divisor));
-        max-height: calc(8rem * var(--size-divisor));
+        min-height: calc(3 * var(--font-size) * var(--size-divisor));
+        max-height: calc(8 * var(--font-size) * var(--size-divisor));
         width: calc(100% + 2 * var(--card-padding));
         padding: calc(0.4 * var(--font-size));
         border-top-right-radius: var(--border-radius-alt);
@@ -514,8 +513,8 @@ This banner notice must not be removed.
     .card .card-footer {
         text-align: center;
         margin: 0 calc(-1 * var(--card-padding));
-        min-height: calc(2rem * var(--size-divisor));
-        max-height: calc(6rem * var(--size-divisor));
+        min-height: calc(2 * var(--font-size) * var(--size-divisor));
+        max-height: calc(6 * var(--font-size) * var(--size-divisor));
         width: calc(100% + 2 * var(--card-padding));
         border-bottom-right-radius: var(--border-radius-alt);
         border-bottom-left-radius: var(--border-radius-alt);

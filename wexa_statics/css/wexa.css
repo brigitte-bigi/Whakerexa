@@ -886,6 +886,18 @@ This banner notice must not be removed.
         word-spacing: var(--word-spacing) !important;
     }
 
+    /* WCAG 1.4.8: a line of text has no more than 80 characters. The items of
+       a list which has a class are panels, and not lines of text. */
+    .contrast main :is(p, dd, blockquote, :is(ul, ol):not([class]) > li) {
+        max-width: 80ch;
+    }
+
+    /* A centered text keeps its block in the middle. */
+    .contrast main .center :is(p, dd, blockquote) {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
 } 
 /* end @layer accessibility: contrast spacing */
 
@@ -1268,7 +1280,7 @@ This banner notice must not be removed.
         padding-left: calc(0.8 * var(--font-size));
         padding-right: calc(0.8 * var(--font-size));
         margin: auto;
-        min-height: calc(4rem / var(--size-divisor));
+        min-height: calc(4 * var(--font-size) / var(--size-divisor));
         z-index: 10;
         display: flex;
         flex-wrap: wrap;
@@ -2132,7 +2144,7 @@ This banner notice must not be removed.
         box-sizing: border-box;
         background-image: var(--search-icon);
         background-position: left center;
-        background-size: 1.5rem 1.5rem;
+        background-size: calc(1.5 * var(--font-size)) calc(1.5 * var(--font-size));
         background-repeat: no-repeat;
         padding-top: calc(0.5 * var(--font-size));
         padding-bottom: calc(0.5 * var(--font-size));
@@ -2156,7 +2168,7 @@ This banner notice must not be removed.
     }
 
     input:not([type=checkbox],[type=radio],[type=range]) {
-        height: calc(1rem * var(--line-height) + var(--typography-spacing-vertical) * 1.2 + var(--border-width) * 1.2)
+        height: calc(var(--font-size) * var(--line-height) + var(--typography-spacing-vertical) * 1.2 + var(--border-width) * 1.2)
     }
 
     /* Form: checkbox / radiobox */

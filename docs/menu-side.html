@@ -21,7 +21,7 @@
         :root {
 
             --nav-min-height:  0;
-            --nav-min-width:   max(calc(4rem / var(--size-divisor)), 3rem);
+            --nav-min-width:   max(calc(var(--font-size) * 4 / var(--size-divisor)), calc(var(--font-size) * 3));
             --nav-item-width-v-collapsed: calc(var(--nav-min-width) - var(--typography-spacing-horizontal));
             --nav-item-width-v-expanded:  calc(var(--nav-expanded-width) - var(--typography-spacing-horizontal));
             --appmenu-position: left;

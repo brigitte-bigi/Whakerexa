@@ -110,7 +110,7 @@ This banner notice must not be removed.
         /* The cross that closes the box is laid over the content, out of the
            flow: the room it needs is kept here, on the right. */
         padding-right: calc(3.2 * var(--font-size));
-        min-width: min(28rem, 80vw);
+        min-width: min(calc(28 * var(--font-size)), 80vw);
         max-height: 80vh;
         overflow: hidden;
         border-left-width: var(--border-width-alt); /* normalize: wexa.css sets 4x on left */
@@ -127,7 +127,7 @@ This banner notice must not be removed.
        what it holds does not pad itself again. */
     dialog[role=alertdialog] > p,
     dialog[role=alertdialog] > div {
-        flex: 1 1 min(20rem, 100%);
+        flex: 1 1 min(calc(20 * var(--font-size)), 100%);
         padding: 0;
         overflow-y: auto;
     }

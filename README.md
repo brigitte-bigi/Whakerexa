@@ -333,6 +333,7 @@ Version 3.0 introduces architectural changes in CSS and JavaScript. Previous CSS
 - Accessibility: The buttons of the modes tell their state as soon as the page is opened.
 - Accessibility: The space after a paragraph is 2 times the size of the text in contrast mode, with the 
   new variable `--paragraph-spacing`.
+- Accessibility: A line of text has no more than 80 characters in contrast mode.
 - Accessibility: The texts have a ratio of at least 4.5:1 with the four themes, in light and in dark.
 - CSS: `mark` has its colors in dark mode.
 - Icons: New `enhanced`, `histogram`, `motionless`, `textformat` and `venn`. New drawing of `contrast`.

@@ -129,8 +129,8 @@ label.wexa-key-piano-key:has(input[type="radio"]:disabled) {
 }
 
 .wexa-key-piano-control svg {
-    height: 1.4rem;
-    width: 1.4rem;
+    height: calc(1.4 * var(--font-size));
+    width: calc(1.4 * var(--font-size));
     flex-shrink: 0;
 }
 
