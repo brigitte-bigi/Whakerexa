@@ -20,7 +20,7 @@
             --header-height:   20rem;
             --header-slidein:  none;
             --nav-min-height:  0;
-            --nav-min-width:   max(calc(var(--font-size) * 4 / var(--size-divisor)), calc(var(--font-size) * 3));
+            --nav-min-width:   max(calc(var(--target-min-size) + var(--typography-spacing-horizontal)), calc(var(--font-size) * 4 / var(--size-divisor)), calc(var(--font-size) * 3));
             --nav-item-width-v-collapsed: calc(var(--nav-min-width) - var(--typography-spacing-horizontal));
             --nav-item-width-v-expanded:  calc(var(--nav-expanded-width) - var(--typography-spacing-horizontal));
             --appmenu-position: left;
@@ -28,9 +28,9 @@
             --card-max-width:  18rem;
         }
         :root {
-            --nav-item-min-height: calc(var(--font-size) * 2.5);
-            --nav-item-height:     calc(var(--font-size) * 2.5);
-            --nav-item-max-height: calc(var(--font-size) * 2.5);
+            --nav-item-min-height: max(var(--target-min-size), calc(var(--font-size) * 2.5));
+            --nav-item-height:     max(var(--target-min-size), calc(var(--font-size) * 2.5));
+            --nav-item-max-height: max(var(--target-min-size), calc(var(--font-size) * 2.5));
         }
         .card-header > svg {
             height: 2rem;

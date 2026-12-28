@@ -1,4 +1,4 @@
-// Bundle automatically generated on 2026-12-27 18:22:57
+// Bundle automatically generated on 2026-12-28 10:51:29
 
 // ---------------- logger.js ---------------
 class WexaLogger {
@@ -480,6 +480,10 @@ class KeyboardController {
         this.#listening = false;
     }
     // -----------------------------------------------------------------------
+    static isCharacterKey(key) {
+        return Array.from(key).length === 1;
+    }
+    // -----------------------------------------------------------------------
     static isInteractiveTarget(target) {
         if (target instanceof HTMLElement === false) {
             return true;
@@ -512,7 +516,14 @@ class KeyboardController {
         if (shortcut === undefined) {
             return;
         }
+        if (event.ctrlKey === true || event.metaKey === true || event.altKey === true) {
+            return;
+        }
         if (KeyboardController.isInteractiveTarget(event.target) === true) {
+            return;
+        }
+        if (KeyboardController.isCharacterKey(event.key) === true
+            && document.documentElement.classList.contains(AccessibilityManager.LETTERLESS_MODE) === true) {
             return;
         }
         if (shortcut.preventsDefault === true) {
@@ -1692,12 +1703,20 @@ class SlidesAssembler {
         // Start input controllers
         this._keyboard.init();
         this._touch.init();
+        // The modes of the address are set when the page is loaded.
+        OnLoadManager.addLoadFunction(() => this._showLetterlessButton());
     }
     get fullscreen() {
         return this._fullscreen;
     }
     // -----------------------------------------------------------------------
     // Private
+    // -----------------------------------------------------------------------
+    _showLetterlessButton() {
+        if (document.documentElement.classList.contains(AccessibilityManager.LETTERLESS_MODE) === true) {
+            this._visibilityManager.show('accessibility');
+        }
+    }
     // -----------------------------------------------------------------------
     _dispatch(detail) {
         const { action, index, step } = detail;
@@ -2204,6 +2223,7 @@ class AccessibilityManager extends BaseManager {
     #activatedContrast;
     #activatedEnhanced;
     #activatedMotionless;
+    #activatedLetterless;
     #darkModeSuspendedForPaper;
     // -----------------------------------------------------------------------
     // CONSTRUCTOR
@@ -2214,6 +2234,7 @@ class AccessibilityManager extends BaseManager {
         this.#activatedContrast = "";
         this.#activatedEnhanced = "";
         this.#activatedMotionless = "";
+        this.#activatedLetterless = "";
         this.#darkModeSuspendedForPaper = false;
         OnLoadManager.addLoadFunction(this.#loadBodyClasses.bind(this));
         OnLoadManager.addLoadFunction(this.#setAllLinksCustom.bind(this));
@@ -2231,10 +2252,12 @@ class AccessibilityManager extends BaseManager {
     static get CONTRAST_MODE()             { return "contrast"; }
     static get ENHANCED_MODE()             { return "enhanced"; }
     static get MOTIONLESS_MODE()           { return "motionless"; }
+    static get LETTERLESS_MODE()           { return "letterless"; }
     static get DARK_PARAMETER_NAME()       { return "wexa_dark"; }
     static get CONTRAST_PARAMETER_NAME()   { return "wexa_contrast"; }
     static get ENHANCED_PARAMETER_NAME()   { return "wexa_enhanced"; }
     static get MOTIONLESS_PARAMETER_NAME() { return "wexa_motionless"; }
+    static get LETTERLESS_PARAMETER_NAME() { return "wexa_letterless"; }
     // -----------------------------------------------------------------------
     // GETTERS
     // -----------------------------------------------------------------------
@@ -2252,6 +2275,10 @@ class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
     get activatedMotionlessMode() {
         return this.#activatedMotionless;
+    }
+    // -----------------------------------------------------------------------
+    get activatedLetterlessMode() {
+        return this.#activatedLetterless;
     }
     // -----------------------------------------------------------------------
     // PUBLIC METHODS
@@ -2306,6 +2333,19 @@ class AccessibilityManager extends BaseManager {
         this.#updateButtonState('btn-motionless');
         this.#updateUrl();
         await this.postEvents({"accessibility_motionless": this.#activatedMotionless});
+    }
+    // -----------------------------------------------------------------------
+    async switchLetterlessScheme() {
+        if (this.#activatedLetterless === "") {
+            this.#activatedLetterless = AccessibilityManager.LETTERLESS_MODE;
+            document.documentElement.classList.add(AccessibilityManager.LETTERLESS_MODE);
+        } else {
+            this.#activatedLetterless = "";
+            document.documentElement.classList.remove(AccessibilityManager.LETTERLESS_MODE);
+        }
+        this.#updateButtonState('btn-letterless');
+        this.#updateUrl();
+        await this.postEvents({"accessibility_letterless": this.#activatedLetterless});
     }
     // -----------------------------------------------------------------------
     goToLink(element, openInNewTab = false) {
@@ -2366,6 +2406,11 @@ class AccessibilityManager extends BaseManager {
             customUrl.searchParams.set(AccessibilityManager.MOTIONLESS_PARAMETER_NAME, this.#activatedMotionless);
         } else {
             customUrl.searchParams.delete(AccessibilityManager.MOTIONLESS_PARAMETER_NAME);
+        }
+        if (this.#activatedLetterless !== '') {
+            customUrl.searchParams.set(AccessibilityManager.LETTERLESS_PARAMETER_NAME, this.#activatedLetterless);
+        } else {
+            customUrl.searchParams.delete(AccessibilityManager.LETTERLESS_PARAMETER_NAME);
         }
         return customUrl.href;
     }
@@ -2431,6 +2476,16 @@ class AccessibilityManager extends BaseManager {
                 console.log(AccessibilityManager.MOTIONLESS_PARAMETER_NAME + " unknown value: " + motionlessParam);
             }
         }
+        if (params.has(AccessibilityManager.LETTERLESS_PARAMETER_NAME)) {
+            const letterlessParam = params.get(AccessibilityManager.LETTERLESS_PARAMETER_NAME).toLowerCase();
+            if (letterlessParam === AccessibilityManager.LETTERLESS_MODE) {
+                this.#activatedLetterless = letterlessParam;
+                document.documentElement.classList.add(letterlessParam);
+                events.accessibility_letterless = this.#activatedLetterless;
+            } else {
+                console.log(AccessibilityManager.LETTERLESS_PARAMETER_NAME + " unknown value: " + letterlessParam);
+            }
+        }
         this.#showButtonStates();
         if (Object.keys(events).length > 0) {
             await this.postEvents(events);
@@ -2484,6 +2539,7 @@ class AccessibilityManager extends BaseManager {
         await icons.inject(document.getElementById('btn-enhanced'), 'enhanced');
         await icons.inject(document.getElementById('btn-dark'), 'dark');
         await icons.inject(document.getElementById('btn-motionless'), 'motionless');
+        await icons.inject(document.getElementById('btn-letterless'), 'letterless');
     }
     // -----------------------------------------------------------------------
     #updateUrl() {
@@ -2491,7 +2547,7 @@ class AccessibilityManager extends BaseManager {
     }
     // -----------------------------------------------------------------------
     #showButtonStates() {
-        ['btn-contrast', 'btn-enhanced', 'btn-dark', 'btn-motionless'].forEach(buttonId => {
+        ['btn-contrast', 'btn-enhanced', 'btn-dark', 'btn-motionless', 'btn-letterless'].forEach(buttonId => {
             if (document.getElementById(buttonId) !== null) {
                 this.#updateButtonState(buttonId);
             }
@@ -2506,6 +2562,7 @@ class AccessibilityManager extends BaseManager {
         else if (buttonId === 'btn-enhanced') { pressed = this.#activatedEnhanced !== ''; }
         else if (buttonId === 'btn-dark') { pressed = this.#activatedDark !== ''; }
         else if (buttonId === 'btn-motionless') { pressed = this.#activatedMotionless !== ''; }
+        else if (buttonId === 'btn-letterless') { pressed = this.#activatedLetterless !== ''; }
         else { console.error(`Unknown button id: ${buttonId}.`); return; }
         btn.setAttribute('aria-pressed', String(pressed));
     }
@@ -2523,7 +2580,8 @@ const NAV_WORDING = {
     contrast: { label: 'Switch contrast', title: 'Switch contrast' },
     enhanced: { label: 'Switch enhanced colors', title: 'Switch enhanced colors' },
     dark: { label: 'Switch dark', title: 'Switch dark' },
-    motionless: { label: 'Reduce motion', title: 'Reduce motion' }
+    motionless: { label: 'Reduce motion', title: 'Reduce motion' },
+    letterless: { label: 'Turn off the letter shortcuts', title: 'Turn off the letter shortcuts' }
 };
 class AccessibilityNav {
     #shown;
@@ -2533,7 +2591,8 @@ class AccessibilityNav {
             contrast: shown.contrast !== false,
             enhanced: shown.enhanced === true,
             dark: shown.dark !== false,
-            motionless: shown.motionless === true
+            motionless: shown.motionless === true,
+            letterless: shown.letterless === true
         };
     }
     // -----------------------------------------------------------------------
@@ -2584,6 +2643,13 @@ class AccessibilityNav {
                 'btn-contrast', 'menuitem accessibility', 'contrast', wording.label,
                 () => this.#accessibility('switchContrastScheme'),
                 { ariaPressed: this.#pressed('activatedContrastMode'), title: wording.title }));
+        }
+        if (this.#shown.letterless === true) {
+            const wording = this.#wordingOf(options, 'letterless');
+            nav.appendChild(await this.#button(
+                'btn-letterless', 'menuitem accessibility', 'letterless', wording.label,
+                () => this.#accessibility('switchLetterlessScheme'),
+                { ariaPressed: this.#pressed('activatedLetterlessMode'), title: wording.title }));
         }
         return nav;
     }
@@ -4211,6 +4277,7 @@ const REFERENCE_FILES = [
     'lang.svg',
     'last.svg',
     'layers.svg',
+    'letterless.svg',
     'light-bulb.svg',
     'like.svg',
     'link-off.svg',
@@ -7135,6 +7202,7 @@ IconReader.gather('mono-svg', 'install', "<svg xmlns=\"http://www.w3.org/2000/sv
 IconReader.gather('mono-svg', 'lang', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M28 20a3 3 0 0 1-3 3h-5l-5 5v-5H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h19a3 3 0 0 1 3 3z\" />\n  <line x1=\"11\" y1=\"12\" x2=\"21\" y2=\"12\" />\n  <line x1=\"13\" y1=\"17\" x2=\"19\" y2=\"17\" />\n</svg>");
 IconReader.gather('mono-svg', 'last', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path d=\"M12 4 L24 16 L12 28 Z\" />\n    <line x1=\"28\" y1=\"4\" x2=\"28\" y2=\"28\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'layers', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <rect x=\"3\" y=\"6\" width=\"26\" height=\"5\" rx=\"1\" />\n  <rect x=\"3\" y=\"13\" width=\"26\" height=\"5\" rx=\"1\" />\n  <rect x=\"3\" y=\"20\" width=\"26\" height=\"5\" rx=\"1\" />\n</svg>\n");
+IconReader.gather('mono-svg', 'letterless', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <!-- A key of a keyboard -->\n  <rect x=\"5\" y=\"5\" width=\"22\" height=\"22\" rx=\"4\"/>\n\n  <!-- Its letter A -->\n  <path d=\"M11 22L16 10L21 22\"/>\n  <line x1=\"12.8\" y1=\"18\" x2=\"19.2\" y2=\"18\"/>\n\n  <!-- The line which crosses it out -->\n  <line x1=\"3\" y1=\"29\" x2=\"29\" y2=\"3\"/>\n</svg>\n");
 IconReader.gather('mono-svg', 'light-bulb', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <!-- Bulb -->\n  <circle cx=\"16\" cy=\"12\" r=\"8\"/>\n  <!-- Filament -->\n  <polyline points=\"13 13 15 15 17 11 19 13\"/>\n  <!-- Neck -->\n  <line x1=\"12\" y1=\"20\" x2=\"20\" y2=\"20\"/>\n  <line x1=\"12\" y1=\"22\" x2=\"20\" y2=\"22\"/>\n  <!-- Base -->\n  <line x1=\"13\" y1=\"24\" x2=\"19\" y2=\"24\"/>\n  <line x1=\"14\" y1=\"26\" x2=\"18\" y2=\"26\"/>\n</svg>\n");
 IconReader.gather('mono-svg', 'like', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M10 27V14h4l5-9a3 3 0 0 1 3 4l-1.5 5h6a2 2 0 0 1 2 2.5l-2 8a3 3 0 0 1-3 2.5H10z\" />\n  <rect x=\"4\" y=\"14\" width=\"6\" height=\"13\" rx=\"1.5\" />\n</svg>\n");
 IconReader.gather('mono-svg', 'link-off', "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n  <path d=\"M14 18a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2\" />\n  <path d=\"M18 14a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2\" />\n  <line x1=\"5\" y1=\"5\" x2=\"27\" y2=\"27\" />\n</svg>\n");
@@ -7461,7 +7529,8 @@ class SlidesInitializer {
             contrast: true,
             enhanced: true,
             dark: true,
-            motionless: true
+            motionless: true,
+            letterless: true
         });
         return await bar.build({
             id: 'accessibility-controls',

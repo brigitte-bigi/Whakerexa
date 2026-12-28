@@ -164,7 +164,7 @@
 
         <p>
             Size is controlled by <code>--text-reveal-height</code> and <code>--text-reveal-width</code>
-            (both default to <code>calc(var(--font-size) * 1.6)</code>).
+            (both default to <code>max(var(--target-min-size), calc(var(--font-size) * 1.6))</code>).
         </p>
 
         <article class="card card-doc" aria-label="Text-reveal button — custom size example">

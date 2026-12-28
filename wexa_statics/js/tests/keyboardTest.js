@@ -133,6 +133,34 @@ keyboard_tests.add_test(() => {
 
 
 // -----------------------------------------------------------------------
+// A key pressed with Ctrl, Cmd or Alt is a command of the browser.
+// -----------------------------------------------------------------------
+
+keyboard_tests.add_test(() => {
+    const keyboard = new KeyboardController();
+    let pressed = 0;
+
+    keyboard.register({keys: ['f', 'F', 'ArrowLeft'], action: () => { pressed = pressed + 1; }, preventsDefault: true});
+    keyboard.init();
+
+    for (const modifier of ['ctrlKey', 'metaKey', 'altKey']) {
+        for (const key of ['f', 'ArrowLeft']) {
+            const event = new KeyboardEvent('keydown', {key: key, [modifier]: true, bubbles: true, cancelable: true});
+            document.body.dispatchEvent(event);
+            const name = modifier.toLowerCase() + "_" + key.toLowerCase();
+            UnitTest.assert_values_equals(0, pressed, "keyboard_gives_back_" + name + "_test");
+            UnitTest.assert_values_equals(false, event.defaultPrevented, "keyboard_lets_the_browser_act_" + name + "_test");
+        }
+    }
+
+    document.body.dispatchEvent(new KeyboardEvent('keydown', {key: 'F', shiftKey: true, bubbles: true, cancelable: true}));
+    UnitTest.assert_values_equals(1, pressed, "keyboard_answers_a_capital_letter_test");
+
+    keyboard.destroy();
+});
+
+
+// -----------------------------------------------------------------------
 // A shortcut says an event when it is given a name instead of a function.
 // -----------------------------------------------------------------------
 

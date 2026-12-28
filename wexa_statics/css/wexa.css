@@ -567,6 +567,10 @@ This banner notice must not be removed.
         --word-spacing: calc(0.06 * var(--font-size));
 
         --outline-size: 3px;
+
+        /* WCAG 2.5.8: what is clicked is at least 24 pixels high and wide. */
+        --target-min-size: 24px;
+
         --hr-width: 1px;
 
     }
@@ -604,6 +608,10 @@ This banner notice must not be removed.
         --word-spacing: calc(0.16 * var(--font-size));
 
         --outline-size: 4px;
+
+        /* WCAG 2.5.5: what is clicked is at least 44 pixels high and wide. */
+        --target-min-size: 44px;
+
         --hr-width: 2px;
 
     }
@@ -1610,8 +1618,8 @@ This banner notice must not be removed.
         border-radius: var(--border-radius);
 
         /* Ensure a minimum of character + padding */
-        min-height: calc(var(--font-size) * 1.2);
-        min-width: calc(var(--font-size) * 1.2);
+        min-height: max(var(--target-min-size), calc(var(--font-size) * 1.2));
+        min-width: max(var(--target-min-size), calc(var(--font-size) * 1.2));
 
         font-weight: normal;
         font-style: normal;
@@ -1963,7 +1971,7 @@ This banner notice must not be removed.
         /*height: 2.4rem;*/
 
         /* Ensure a minimum of semibold-character + padding*/
-        min-height: calc(var(--font-size) * 1.2);
+        min-height: max(var(--target-min-size), calc(var(--font-size) * 1.2));
         min-width: calc(var(--font-size) * 3);
     }
 
@@ -2023,6 +2031,11 @@ This banner notice must not be removed.
     label:has([type=checkbox],[type=radio]) {
         width: -moz-fit-content;
         width: fit-content;
+        min-width: var(--target-min-size);
+        /* The box and its text are one target: its height is the one of the
+           box, or of the line, and the room which is missing. */
+        padding-top: max(0px, calc(0.5 * (var(--target-min-size) - max(24px, var(--line-height) * var(--font-size)))));
+        padding-bottom: max(0px, calc(0.5 * (var(--target-min-size) - max(24px, var(--line-height) * var(--font-size)))));
         cursor: pointer
     }
 
@@ -2103,6 +2116,7 @@ This banner notice must not be removed.
     }
 
     select {
+        min-height: var(--target-min-size);
         text-transform: none;
     }
 
@@ -2168,20 +2182,27 @@ This banner notice must not be removed.
     }
 
     input:not([type=checkbox],[type=radio],[type=range]) {
-        height: calc(var(--font-size) * var(--line-height) + var(--typography-spacing-vertical) * 1.2 + var(--border-width) * 1.2)
+        height: max(var(--target-min-size), calc(var(--font-size) * var(--line-height) + var(--typography-spacing-vertical) * 1.2 + var(--border-width) * 1.2))
     }
 
     /* Form: checkbox / radiobox */
 
+    /* A box is at least 24 pixels. Its label, which is clicked as well, has the
+       size of a target. */
+
     [type=checkbox], [type=radio] {
-        width: 1.1em;
-        height: 1.1em;
+        width: max(24px, 1.1em);
+        height: max(24px, 1.1em);
         cursor: pointer;
         margin-right: calc(0.62 * var(--typography-spacing-horizontal));
     }
 
     [type=checkbox]~label, [type=radio]~label {
         display: inline-block;
+        min-height: var(--target-min-size);
+        min-width: var(--target-min-size);
+        padding-top: max(0px, calc(0.5 * (var(--target-min-size) - max(24px, var(--line-height) * var(--font-size)))));
+        padding-bottom: max(0px, calc(0.5 * (var(--target-min-size) - max(24px, var(--line-height) * var(--font-size)))));
         margin-bottom: 0;
         cursor: pointer
     }
@@ -2534,6 +2555,25 @@ This banner notice must not be removed.
         background-image: var(--input-invalid-icon); 
     }
 
+    /* WCAG 3.3.1 and 3.3.3: the message which says the error of the field just
+       above it, and how to correct it. Its sign is not only a color. */
+
+    .field-error {
+        margin-top: calc(-0.5 * var(--typography-spacing-vertical));
+        padding-left: calc(1.5 * var(--font-size));
+        color: var(--error-color);
+        background-image: var(--input-invalid-icon);
+        background-position: left calc(0.5 * (var(--line-height) - 1) * var(--font-size));
+        background-repeat: no-repeat;
+        background-size: var(--font-size) auto;
+    }
+
+    /* A field without error has a message without text. */
+
+    .field-error:empty {
+        display: none;
+    }
+
     /* ── File input: borderless ──────────────────────────────────────────── */
 
     input[type=file] {
@@ -2573,18 +2613,24 @@ This banner notice must not be removed.
         width: 100%;
     }
 
+    /* In contrast mode, the field has the height of its thumb: it does not
+       cover what is above or below it. */
+    :where(.contrast) input[type=range] {
+        height: max(var(--target-min-size), calc(1.2 * var(--font-size)));
+    }
+
     input[type=range]::-webkit-slider-runnable-track {
         height: calc(0.375 * var(--font-size));
         border-radius: var(--border-radius);
         background-color: var(--progress-bg-color);
     }
 
-    /* Transition on base thumb so hover scale animates back smoothly */
+    /* Transition on base thumb so hover scale animates back smoothly. */
     input[type=range]::-webkit-slider-thumb {
         -webkit-appearance: none;
-        width: calc(1.2 * var(--font-size));
-        height: calc(1.2 * var(--font-size));
-        margin-top: calc(-0.4375 * var(--font-size));
+        width: max(var(--target-min-size), calc(1.2 * var(--font-size)));
+        height: max(var(--target-min-size), calc(1.2 * var(--font-size)));
+        margin-top: calc(0.5 * (0.375 * var(--font-size) - max(var(--target-min-size), 1.2 * var(--font-size))));
         border: calc(2 * var(--border-width)) solid var(--bg-color);
         border-radius: 50%;
         background-color: var(--buttons-bg-color);
@@ -2598,8 +2644,8 @@ This banner notice must not be removed.
     }
 
     input[type=range]::-moz-range-thumb {
-        width: calc(1.2 * var(--font-size));
-        height: calc(1.2 * var(--font-size));
+        width: max(var(--target-min-size), calc(1.2 * var(--font-size)));
+        height: max(var(--target-min-size), calc(1.2 * var(--font-size)));
         border: calc(2 * var(--border-width)) solid var(--bg-color);
         border-radius: 50%;
         background-color: var(--buttons-bg-color);
@@ -2608,14 +2654,14 @@ This banner notice must not be removed.
 
     /* Thumb enlarges on hover only — :focus removed to prevent stuck state */
     :where(:root:not(.motionless)) input[type=range]::-webkit-slider-thumb:hover {
-        width: calc(1.5 * var(--font-size));
-        height: calc(1.5 * var(--font-size));
-        margin-top: calc(-0.5625 * var(--font-size));
+        width: max(calc(1.25 * var(--target-min-size)), calc(1.5 * var(--font-size)));
+        height: max(calc(1.25 * var(--target-min-size)), calc(1.5 * var(--font-size)));
+        margin-top: calc(0.5 * (0.375 * var(--font-size) - max(1.25 * var(--target-min-size), 1.5 * var(--font-size))));
     }
 
     :where(:root:not(.motionless)) input[type=range]::-moz-range-thumb:hover {
-        width: calc(1.5 * var(--font-size));
-        height: calc(1.5 * var(--font-size));
+        width: max(calc(1.25 * var(--target-min-size)), calc(1.5 * var(--font-size)));
+        height: max(calc(1.25 * var(--target-min-size)), calc(1.5 * var(--font-size)));
     }
 
     /* A field takes the whole width it is given, and a form reads as one

@@ -33,6 +33,8 @@
 
 'use strict';
 
+import { AccessibilityManager } from './accessibility.js';
+
 /**
  * Answer the keys a page declares, and no other.
  *
@@ -46,6 +48,12 @@
  *
  * Enter and space are never answered: they operate whatever holds the focus,
  * and no page is entitled to take them.
+ *
+ * A key pressed with Ctrl, Cmd or Alt is not answered either: it is a command
+ * of the browser or of the system, as the one which searches in the page.
+ *
+ * A letter, a digit or a sign is not answered in the letterless mode of the
+ * page: WCAG 2.1.4 asks that a shortcut made of one of them can be turned off.
  *
  * @example
  * const keyboard = new KeyboardController();
@@ -205,6 +213,20 @@ export class KeyboardController {
     // -----------------------------------------------------------------------
 
     /**
+     * Tell whether a key writes one letter, one digit or one sign.
+     *
+     * The other keys have a name of several letters: Escape, ArrowRight.
+     *
+     * @param {string} key - The key, as KeyboardEvent.key writes it.
+     * @returns {boolean} True when the key writes a character.
+     */
+    static isCharacterKey(key) {
+        return Array.from(key).length === 1;
+    }
+
+    // -----------------------------------------------------------------------
+
+    /**
      * Tell whether a key must be given back to whatever holds the focus.
      *
      * Held here so that a component never writes it again: what is typed in a
@@ -261,7 +283,14 @@ export class KeyboardController {
         if (shortcut === undefined) {
             return;
         }
+        if (event.ctrlKey === true || event.metaKey === true || event.altKey === true) {
+            return;
+        }
         if (KeyboardController.isInteractiveTarget(event.target) === true) {
+            return;
+        }
+        if (KeyboardController.isCharacterKey(event.key) === true
+            && document.documentElement.classList.contains(AccessibilityManager.LETTERLESS_MODE) === true) {
             return;
         }
 

@@ -26,9 +26,9 @@
         /* Compact top accessibility bar */
         .mini-top {
             --nav-min-height:    2rem;
-            --nav-item-min-height: 1.8rem;
-            --nav-item-height:   1.8rem;
-            --nav-item-max-height: 1.9rem;
+            --nav-item-min-height: max(var(--target-min-size), 1.8rem);
+            --nav-item-height:   max(var(--target-min-size), 1.8rem);
+            --nav-item-max-height: max(var(--target-min-size), 1.9rem);
         }
 
         /* Profile submenu — custom position and style */
@@ -238,9 +238,9 @@ menu.registerSubmenu('appmenu-menu',    'submenu-toggle-menu');</code></pre>
             </div>
             <pre class="dark"><code>.mini-top {
     --nav-min-height:      2rem;
-    --nav-item-min-height: 1.8rem;
-    --nav-item-height:     1.8rem;
-    --nav-item-max-height: 1.9rem;
+    --nav-item-min-height: max(var(--target-min-size), 1.8rem);
+    --nav-item-height:     max(var(--target-min-size), 1.8rem);
+    --nav-item-max-height: max(var(--target-min-size), 1.9rem);
 }
 
 &lt;nav class="nav-wexa top mini-top" aria-label="..."&gt;

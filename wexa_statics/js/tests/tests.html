@@ -72,7 +72,7 @@
     <p>Of the accessibility:</p>
 
     <ul>
-        <li>The enhanced mode and the motionless mode, with <code>AccessibilityManager</code> and <code>AccessibilityNav</code></li>
+        <li>The enhanced mode, the motionless mode and the letterless mode, with <code>AccessibilityManager</code> and <code>AccessibilityNav</code></li>
     </ul>
 
 </main>
@@ -141,6 +141,8 @@
     await import('./sortatableTest.js');
     await import('./cssminTest.js');
     await import('./sizesTest.js');
+    await import('./fielderrorTest.js');
+    await import('./loaderTest.js');
     await import('./keyboardTest.js');
 </script>
 
@@ -212,13 +214,18 @@
     import { AccessibilityManager } from '../accessibility.js';
     import { AccessibilityNav } from '../accessibility_nav.js';
     import { MenuManager } from '../menu.js';
+    import { KeyboardController } from '../keyboard.js';
+    import SlidesAssembler from '../extras/slides/slides_assembler.js';
 
     window.AccessibilityManager = AccessibilityManager;
     window.AccessibilityNav = AccessibilityNav;
     window.MenuManager = MenuManager;
+    window.KeyboardController = KeyboardController;
+    window.SlidesAssembler = SlidesAssembler;
 
     await import('./enhancedTest.js');
     await import('./motionlessTest.js');
+    await import('./letterlessTest.js');
     await import('./menuTest.js');
 </script>
 

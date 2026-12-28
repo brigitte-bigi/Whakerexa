@@ -106,8 +106,11 @@
                 <p>
                     Activates a reading profile designed for users with low vision or
                     sensitivity to visual noise: larger font, increased spacing,
-                    lines of 80 characters at most, heavier weights, stronger borders.
-                    Compliant with <a class="external-link" href="https://www.w3.org/TR/WCAG22/#text-spacing">WCAG 2.2 — 1.4.12 Text Spacing</a>.
+                    lines of 80 characters at most, heavier weights, stronger borders,
+                    and buttons, menus and fields at least 44 pixels high.
+                    It answers <a class="external-link" href="https://www.w3.org/TR/WCAG22/#visual-presentation">WCAG 2.2 — 1.4.8 Visual Presentation</a> (AAA),
+                    <a class="external-link" href="https://www.w3.org/TR/WCAG22/#text-spacing">1.4.12 Text Spacing</a> (AA)
+                    and <a class="external-link" href="https://www.w3.org/TR/WCAG22/#target-size-enhanced">2.5.5 Target Size (Enhanced)</a> (AAA).
                 </p>
             </div>
             <pre class="dark"><code>&lt;button id="btn-contrast" class="menuitem accessibility"
@@ -124,7 +127,7 @@
                 <p><strong>Enhanced colors</strong></p>
                 <p>
                     Increases the contrast of the colors, in light and in dark mode, and changes nothing else.
-                    It answers <a class="external-link" href="https://www.w3.org/TR/WCAG22/#contrast-enhanced">WCAG 2.2 — 1.4.6 Contrast (Enhanced)</a>.
+                    It answers <a class="external-link" href="https://www.w3.org/TR/WCAG22/#contrast-enhanced">WCAG 2.2 — 1.4.6 Contrast (Enhanced)</a> (AAA).
                     See <a href="enhanced.html">Enhanced colors</a>.
                 </p>
             </div>
@@ -142,7 +145,7 @@
                 <p><strong>Reduce motion</strong></p>
                 <p>
                     Stops what moves in the page: it is shown at once, at its final place.
-                    It answers <a class="external-link" href="https://www.w3.org/TR/WCAG22/#animation-from-interactions">WCAG 2.2 — 2.3.3 Animation from Interactions</a>.
+                    It answers <a class="external-link" href="https://www.w3.org/TR/WCAG22/#animation-from-interactions">WCAG 2.2 — 2.3.3 Animation from Interactions</a> (AAA).
                     See <a href="motionless.html">Reduce motion</a>.
                 </p>
             </div>
@@ -234,8 +237,8 @@
             <tr>
                 <th scope="row"><a class="external-link" href="https://www.w3.org/TR/WCAG22/#use-of-color">1.4.1 Use of Color</a></th>
                 <td>A</td>
-                <td>A link in a text is underlined, the current item of a menu is bold, and a field with <code>aria-invalid</code> has a sign in addition to its color.</td>
-                <td>Writing in the text what a color means.</td>
+                <td>A link in a text is underlined, the current item of a menu is bold, and the message of a field in error has a sign in addition to its color.</td>
+                <td>Writing in the text what a color means, and the message of a field in error.</td>
             </tr>
             <tr>
                 <th scope="row"><a class="external-link" href="https://www.w3.org/TR/WCAG22/#contrast-minimum">1.4.3 Contrast (Minimum)</a></th>
@@ -280,6 +283,12 @@
                 <td>Giving a way out with the keyboard to your own components.</td>
             </tr>
             <tr>
+                <th scope="row"><a class="external-link" href="https://www.w3.org/TR/WCAG22/#character-key-shortcuts">2.1.4 Character Key Shortcuts</a></th>
+                <td>A</td>
+                <td>With the letterless mode, the slides and <code>KeyboardController</code> no longer answer a shortcut made of one letter, one digit or one sign.</td>
+                <td>The button of this mode, in a page which declares such shortcuts. The slides have it.</td>
+            </tr>
+            <tr>
                 <th scope="row"><a class="external-link" href="https://www.w3.org/TR/WCAG22/#animation-from-interactions">2.3.3 Animation from Interactions</a></th>
                 <td>AAA</td>
                 <td>With the motionless mode, the animations and the transitions of a page show their final state at once.</td>
@@ -298,9 +307,21 @@
                 <td>Not removing it, and giving one to any other element which has the focus.</td>
             </tr>
             <tr>
+                <th scope="row"><a class="external-link" href="https://www.w3.org/TR/WCAG22/#focus-not-obscured-minimum">2.4.11 Focus Not Obscured (Minimum)</a></th>
+                <td>AA</td>
+                <td>With a menu fixed at the top or at the bottom, the page stops scrolling before the menu: it does not hide the element which has the focus.</td>
+                <td>A menu which stays on one line, and the scroll-padding of your own fixed elements.</td>
+            </tr>
+            <tr>
+                <th scope="row"><a class="external-link" href="https://www.w3.org/TR/WCAG22/#target-size-enhanced">2.5.5 Target Size (Enhanced)</a></th>
+                <td>AAA</td>
+                <td>In contrast mode, the buttons, the menu items, the fields, the <code>summary</code>, the switches, the thumb of a range, and the checkboxes and radio buttons with their label are at least 44 pixels high.</td>
+                <td>A label for each checkbox and each radio button. The width of a button or of a menu item whose text is very short. The sizes you change: write them with <code>max(var(--target-min-size), &hellip;)</code>.</td>
+            </tr>
+            <tr>
                 <th scope="row"><a class="external-link" href="https://www.w3.org/TR/WCAG22/#target-size-minimum">2.5.8 Target Size (Minimum)</a></th>
                 <td>AA</td>
-                <td>The menu items with an icon and the class <code>icon-button</code> are larger than 24 by 24 pixels.</td>
+                <td>The buttons, the menu items with an icon, the fields, the checkboxes, the radio buttons, the switches and the thumb of a range are at least 24 by 24 pixels.</td>
                 <td>The size of your other small buttons, or the space around them.</td>
             </tr>
             <tr>
@@ -308,6 +329,18 @@
                 <td>AA</td>
                 <td>The words the bibliography adds to a page have the attribute <code>lang</code> when they are not in the language of the page.</td>
                 <td>The <code>lang</code> of the page, and of any passage in another language.</td>
+            </tr>
+            <tr>
+                <th scope="row"><a class="external-link" href="https://www.w3.org/TR/WCAG22/#error-identification">3.3.1 Error Identification</a></th>
+                <td>A</td>
+                <td>The class <code>field-error</code> shows the message of a field in error under this field.</td>
+                <td>Writing which field is in error and what is wrong, and naming the message with the <code>aria-describedby</code> of the field.</td>
+            </tr>
+            <tr>
+                <th scope="row"><a class="external-link" href="https://www.w3.org/TR/WCAG22/#error-suggestion">3.3.3 Error Suggestion</a></th>
+                <td>AA</td>
+                <td>The message has the room of a sentence, and is shown until you remove its text.</td>
+                <td>Writing how to correct the error, with an example if it helps.</td>
             </tr>
             <tr>
                 <th scope="row"><a class="external-link" href="https://www.w3.org/TR/WCAG22/#name-role-value">4.1.2 Name, Role, Value</a></th>
@@ -416,7 +449,8 @@ document.getElementById('header-nav-content').appendChild(await bar.build());</c
             it again. It listens once, answers the keys the page declared, and gives every key
             back as soon as the focus is on a field, a control, a link, a media with its own
             commands, or anything the page made reachable with the tab key. Enter and space are
-            never answered: they operate whatever holds the focus.
+            never answered: they operate whatever holds the focus. A key pressed with Ctrl, Cmd or
+            Alt is never answered either: it is a command of the browser or of the system.
         </p>
 
         <article class="card card-doc" aria-label="KeyboardController — one shortcut">
@@ -446,6 +480,27 @@ keyboard.init();</code></pre>
             them all back. The slides of the framework are the first user of this class: their
             own file holds nothing but their fourteen shortcuts and the events each of them says.
         </p>
+
+        <article class="card card-doc" aria-label="Letterless mode">
+            <div class="card-view" style="flex-direction: column; align-items: flex-start;">
+                <p><strong>Turn off the letter shortcuts</strong></p>
+                <p>
+                    A letter pressed by mistake, or said to a speech recognition, triggers what nobody asked for.
+                    With the <dfn>letterless mode</dfn>, a shortcut made of one letter, one digit or one sign is
+                    no longer answered. The arrows, Home, End, Page Up, Page Down and Escape always are.
+                    It answers <a class="external-link" href="https://www.w3.org/TR/WCAG22/#character-key-shortcuts">WCAG 2.2 — 2.1.4 Character Key Shortcuts</a> (A).
+                </p>
+                <p>
+                    The slides have its button. A page which declares such shortcuts asks for it. The choice goes
+                    through the address, with <code>wexa_letterless=letterless</code>. The server receives the
+                    event <code>accessibility_letterless</code>.
+                </p>
+            </div>
+            <pre class="dark"><code>Wexa.accessibility.switchLetterlessScheme();  // toggle the letterless mode
+Wexa.accessibility.activatedLetterlessMode;   // "letterless", or "" if it is off
+
+const bar = new Wexa.AccessibilityNav({ letterless: true });</code></pre>
+        </article>
 
         <h2>Reusing a named tab</h2>
 

@@ -146,6 +146,141 @@ sizes_tests.add_test(async () => {
         'sizes_wrap_panel_wraps_test');
 });
 
+// -----------------------------------------------------------------------
+// WCAG 2.4.11: a fixed bar does not hide what has the focus. The page keeps
+// the height of the bar, and the scroll stops before it.
+// -----------------------------------------------------------------------
+
+sizes_tests.add_test(async () => {
+    const response = await fetch('../../css/menu.css', { cache: 'no-store' });
+    const text = await response.text();
+
+    for (const side of ['top', 'bottom']) {
+        const bar = ':has(nav.nav-wexa.' + side + ')';
+
+        UnitTest.assert_values_equals('var(--nav-height)',
+            sizes_declared(text, 'body' + bar, 'padding-' + side).join(),
+            'sizes_room_of_the_bar_' + side + '_test');
+        UnitTest.assert_values_equals('calc(var(--nav-height) + 2 * var(--outline-size))',
+            sizes_declared(text, ':root' + bar, 'scroll-padding-' + side).join(),
+            'sizes_scroll_stops_before_the_bar_' + side + '_test');
+    }
+});
+
+// -----------------------------------------------------------------------
+// WCAG 2.5.8: what is clicked is at least 24 pixels, in all the modes.
+// -----------------------------------------------------------------------
+
+/** The sheet, the selector as it is written, and the property. */
+const SIZES_OF_TARGETS = [
+    ['wexa.css', 'summary', 'min-height'],
+    ['wexa.css', 'select', 'min-height'],
+    ['wexa.css', 'input:not([type=checkbox],[type=radio],[type=range])', 'height'],
+    ['wexa.css', '.menuitem', 'min-height'],
+    ['wexa.css', '.menuitem', 'min-width'],
+    ['wexa.css', '[type=checkbox]~label, [type=radio]~label', 'min-height'],
+    ['wexa.css', ':where(.contrast) input[type=range]', 'height'],
+    ['wexa.css', 'input[type=range]::-webkit-slider-thumb', 'width'],
+    ['wexa.css', 'input[type=range]::-webkit-slider-thumb', 'height'],
+    ['wexa.css', 'input[type=range]::-moz-range-thumb', 'width'],
+    ['wexa.css', 'input[type=range]::-moz-range-thumb', 'height'],
+    ['menu.css', ':root', '--nav-item-min-height'],
+    ['menu.css', ':root', '--nav-item-height'],
+    ['menu.css', ':root', '--nav-item-max-height'],
+    ['menu.css', ':root', '--menu-button-size'],
+    ['toggleselect.css', '.toggleselect-action', 'height'],
+    ['button.css', ':root', '--switch-height'],
+    ['button.css', ':root', '--text-reveal-width'],
+    ['button.css', ':root', '--text-reveal-height'],
+    ['button.css', ':root', '--icon-button-size'],
+    ['extras/sortatable.css', '.sortatable', 'min-height'],
+    ['extras/keypiano.css', '.wexa-key-piano-key', 'min-height'],
+    ['extras/keypiano.css', '.wexa-key-piano-key', 'min-width'],
+    ['themes/wexa_theme_aurora.css', 'label.switch', '--switch-height'],
+    ['themes/wexa_theme_desert.css', 'label.switch', '--switch-height']
+];
+
+/** What is drawn in a label: the label is the target, not the box alone. */
+const SIZES_OF_BOXES = [
+    ['wexa.css', '[type=checkbox], [type=radio]', 'width'],
+    ['wexa.css', '[type=checkbox], [type=radio]', 'height'],
+    ['toggleselect.css', 'li.check-item svg', 'width'],
+    ['toggleselect.css', 'li.check-item svg', 'height']
+];
+
+// The minimum is 24 pixels, and 44 pixels in contrast mode: WCAG 2.5.5.
+
+sizes_tests.add_test(async () => {
+    const response = await fetch('../../css/wexa.css', { cache: 'no-store' });
+    const text = await response.text();
+
+    UnitTest.assert_values_equals('24px',
+        sizes_declared(text, ':root:not(.contrast)', '--target-min-size').join(''),
+        'sizes_target_minimum_test');
+    UnitTest.assert_values_equals('44px',
+        sizes_declared(text, '.contrast', '--target-min-size').join(''),
+        'sizes_target_minimum_in_contrast_test');
+});
+
+sizes_tests.add_test(async () => {
+    const minimum = 'var(--target-min-size)';
+
+    for (const [sheet, selector, property] of SIZES_OF_TARGETS) {
+        const response = await fetch('../../css/' + sheet, { cache: 'no-store' });
+        const value = sizes_declared(await response.text(), selector, property).join('');
+
+        const name = (sheet + '_' + selector + '_' + property).replace(/[^a-z]+/g, '_');
+        UnitTest.assert_values_equals(true, value === minimum || value.startsWith('max(' + minimum + ', '),
+            'sizes_target_' + name + '_test');
+    }
+});
+
+sizes_tests.add_test(async () => {
+    for (const [sheet, selector, property] of SIZES_OF_BOXES) {
+        const response = await fetch('../../css/' + sheet, { cache: 'no-store' });
+        const value = sizes_declared(await response.text(), selector, property).join('');
+
+        const name = (sheet + '_' + selector + '_' + property).replace(/[^a-z]+/g, '_');
+        UnitTest.assert_values_equals(true, value.startsWith('max(24px, '),
+            'sizes_target_' + name + '_test');
+    }
+});
+
+// A page of the documentation which gives a size to its menu keeps the minimum.
+
+sizes_tests.add_test(async () => {
+    const pages = {
+        'index.html': 4,
+        'docs/menu-side.html': 1,
+        'docs/menu-bottom.html': 6
+    };
+
+    for (const [page, expected] of Object.entries(pages)) {
+        const response = await fetch('../../../' + page, { cache: 'no-store' });
+        const text = await response.text();
+        const declared = text.match(/--nav-(min-width|item-(min-|max-)?height): *[^;]+;/g);
+        const kept = declared.filter(value => value.includes('var(--target-min-size)'));
+
+        const name = page.replace(/[^a-z]+/g, '_');
+        UnitTest.assert_values_equals(expected, declared.length, 'sizes_menu_' + name + '_declared_test');
+        UnitTest.assert_values_equals(expected, kept.length, 'sizes_menu_' + name + '_minimum_test');
+    }
+});
+
+// The thumb of a range is larger under the pointer than it is without it.
+
+sizes_tests.add_test(async () => {
+    const response = await fetch('../../css/wexa.css', { cache: 'no-store' });
+    const text = await response.text();
+
+    for (const thumb of ['::-webkit-slider-thumb', '::-moz-range-thumb']) {
+        const under = ':where(:root:not(.motionless)) input[type=range]' + thumb + ':hover';
+        UnitTest.assert_values_equals('max(calc(1.25 * var(--target-min-size)), calc(1.5 * var(--font-size)))',
+            sizes_declared(text, under, 'height').join(''),
+            'sizes_target_under_the_pointer' + thumb.replace(/[^a-z]+/g, '_') + '_test');
+    }
+});
+
 
 // launch all unit tests added
 sizes_tests.launch_unit_test();

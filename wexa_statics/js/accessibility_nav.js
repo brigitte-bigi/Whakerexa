@@ -47,7 +47,8 @@ export const NAV_WORDING = {
     contrast: { label: 'Switch contrast', title: 'Switch contrast' },
     enhanced: { label: 'Switch enhanced colors', title: 'Switch enhanced colors' },
     dark: { label: 'Switch dark', title: 'Switch dark' },
-    motionless: { label: 'Reduce motion', title: 'Reduce motion' }
+    motionless: { label: 'Reduce motion', title: 'Reduce motion' },
+    letterless: { label: 'Turn off the letter shortcuts', title: 'Turn off the letter shortcuts' }
 };
 
 /**
@@ -56,9 +57,9 @@ export const NAV_WORDING = {
  * It holds three buttons and nothing else: the theme, the dark mode and
  * the contrast. A document says which of the three it offers — a document with
  * one theme has nothing to switch, and says so — and the bar is built with
- * those alone. Two others, for the enhanced colors and the motionless mode,
- * are added to a document which asks for them. The order is always the same:
- * theme, dark, enhanced, motionless, contrast.
+ * those alone. Three others, for the enhanced colors, the motionless mode and
+ * the letterless one, are added to a document which asks for them. The order
+ * is always the same: theme, dark, enhanced, motionless, contrast, letterless.
  *
  * It belongs here and not to a presentation: what it commands is the
  * accessibility of a document, whatever the shape that document takes. A
@@ -75,8 +76,8 @@ export class AccessibilityNav {
 
     /**
      * @param {Object} [shown] - Which buttons the bar holds. Each one is on
-     *                           unless it is said to be off, except enhanced
-     *                           and motionless.
+     *                           unless it is said to be off, except enhanced,
+     *                           motionless and letterless.
      * @param {boolean} [shown.theme] - The button that cycles the themes.
      * @param {boolean} [shown.contrast] - The one that switches the contrast.
      * @param {boolean} [shown.enhanced] - The one that switches the enhanced
@@ -84,6 +85,9 @@ export class AccessibilityNav {
      * @param {boolean} [shown.dark] - The one that switches light and dark.
      * @param {boolean} [shown.motionless] - The one that stops what moves.
      *                           It is off unless it is said to be on.
+     * @param {boolean} [shown.letterless] - The one that turns off the shortcuts
+     *                           made of one letter or one sign. It is off
+     *                           unless it is said to be on.
      */
     constructor(shown = {}) {
         this.#shown = {
@@ -91,7 +95,8 @@ export class AccessibilityNav {
             contrast: shown.contrast !== false,
             enhanced: shown.enhanced === true,
             dark: shown.dark !== false,
-            motionless: shown.motionless === true
+            motionless: shown.motionless === true,
+            letterless: shown.letterless === true
         };
     }
 
@@ -105,8 +110,8 @@ export class AccessibilityNav {
      * @param {string} [options.className] - The classes it carries.
      * @param {string} [options.label] - What it is called for a screen reader.
      * @param {Object} [options.wording] - What each button is called: an entry
-     *                 'theme', 'contrast', 'enhanced', 'dark' or 'motionless', each one
-     *                 taking a label and a title. What is left out keeps NAV_WORDING.
+     *                 'theme', 'contrast', 'enhanced', 'dark', 'motionless' or 'letterless',
+     *                 each one taking a label and a title. What is left out keeps NAV_WORDING.
      * @returns {Promise<HTMLElement>} The nav, to be added where it belongs.
      */
     async build(options = {}) {
@@ -163,6 +168,14 @@ export class AccessibilityNav {
                 { ariaPressed: this.#pressed('activatedContrastMode'), title: wording.title }));
         }
 
+        if (this.#shown.letterless === true) {
+            const wording = this.#wordingOf(options, 'letterless');
+            nav.appendChild(await this.#button(
+                'btn-letterless', 'menuitem accessibility', 'letterless', wording.label,
+                () => this.#accessibility('switchLetterlessScheme'),
+                { ariaPressed: this.#pressed('activatedLetterlessMode'), title: wording.title }));
+        }
+
         return nav;
     }
 
@@ -179,7 +192,7 @@ export class AccessibilityNav {
      *
      * @private
      * @param {Object} options - What build() was given.
-     * @param {string} which - 'theme', 'contrast', 'enhanced', 'dark' or 'motionless'.
+     * @param {string} which - 'theme', 'contrast', 'enhanced', 'dark', 'motionless' or 'letterless'.
      * @returns {Object} The label and the title to write.
      */
     #wordingOf(options, which) {

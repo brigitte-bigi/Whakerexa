@@ -222,12 +222,12 @@
                 </tr>
                 <tr>
                     <td><code>--nav-item-height</code></td>
-                    <td><code>max(calc(var(--font-size) * 2.5 / var(--size-divisor)), calc(var(--font-size) * 2.5))</code></td>
+                    <td><code>max(var(--target-min-size), calc(var(--font-size) * 2.5 / var(--size-divisor)), calc(var(--font-size) * 2.5))</code></td>
                     <td>Default height of any menu item</td>
                 </tr>
                 <tr>
                     <td><code>--menu-button-size</code></td>
-                    <td><code>max(calc(var(--font-size) * 4 / var(--size-divisor)), calc(var(--font-size) * 3))</code></td>
+                    <td><code>max(var(--target-min-size), calc(var(--font-size) * 4 / var(--size-divisor)), calc(var(--font-size) * 3))</code></td>
                     <td>Size of the <code>#menu-button</code> hamburger button</td>
                 </tr>
             </tbody>

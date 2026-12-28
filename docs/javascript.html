@@ -149,7 +149,7 @@
             for an author looking at what he is writing.</p>
 
         <p>A page that has something of its own to start declares a function named
-            <code>bootPage</code>: it is called once everything is loaded, and receives the
+            <code>bootPage</code>: it is called once everything is loaded and the document is read, and receives the
             namespace of the framework and the extras it asked for.</p>
 
         <p><strong>Two ways, and only two.</strong> Either the loader is asked for everything
@@ -206,7 +206,7 @@
             <tr>
                 <td><code>Wexa.accessibility</code></td>
                 <td><code>AccessibilityManager</code></td>
-                <td>The dark, contrast, enhanced and motionless modes, and the parameters that carry them.</td>
+                <td>The dark, contrast, enhanced, motionless and letterless modes, and the parameters that carry them.</td>
             </tr>
             <tr>
                 <td><code>Wexa.dialog</code></td>
@@ -408,9 +408,9 @@ document.addEventListener('page:next', () => book.nextPage());</code></pre>
                 of the class: the tags it treats as interactive, the selector it looks for, the
                 identifier it defaults to.</li>
             <li>Nothing is kept in <code>localStorage</code>. What has to survive a page carries
-                itself in the URL, the way the dark, contrast, enhanced and motionless modes do with
-                <code>wexa_dark</code>, <code>wexa_contrast</code>, <code>wexa_enhanced</code> and
-                <code>wexa_motionless</code>.</li>
+                itself in the URL, the way the dark, contrast, enhanced, motionless and letterless modes do with
+                <code>wexa_dark</code>, <code>wexa_contrast</code>, <code>wexa_enhanced</code>,
+                <code>wexa_motionless</code> and <code>wexa_letterless</code>.</li>
             <li>A threshold decided in JavaScript counts in font sizes, not in pixels: the text
                 grows in contrast mode, and a number of pixels does not follow it.</li>
             <li>A class name is unique in the whole framework. The bundle concatenates every

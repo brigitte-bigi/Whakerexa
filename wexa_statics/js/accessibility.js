@@ -7,7 +7,7 @@ import { icons } from './customize/icons.js';
 :author: Brigitte Bigi
 :contributor: Florian Lopitaux
 :contact: contact@sppas.org
-:summary: A class to manage the dark, contrast, enhanced and motionless modes of a page.
+:summary: A class to manage the dark, contrast, enhanced, motionless and letterless modes of a page.
 
 -------------------------------------------------------------------------
 
@@ -36,16 +36,18 @@ This banner notice must not be removed.
 */
 
 /**
- * Manage the dark, contrast, enhanced and motionless modes of a web application.
+ * Manage the dark, contrast, enhanced, motionless and letterless modes of a web application.
  *
- * The AccessibilityManager controls four orthogonal binary modes:
+ * The AccessibilityManager controls five orthogonal binary modes:
  *   - dark mode: light (default) or dark, toggled with switchDarkScheme().
  *   - contrast mode: normal (default) or high-contrast, toggled with switchContrastScheme().
  *   - enhanced mode: normal (default) or enhanced colors, toggled with switchEnhancedScheme().
  *   - motionless mode: normal (default) or without motion, toggled with switchMotionlessScheme().
+ *   - letterless mode: normal (default) or without the shortcuts made of one letter or one sign,
+ *     toggled with switchLetterlessScheme().
  *
  * CSS themes (wexa_theme_*.css) are loaded statically and are not managed here.
- * This class only applies the four mode classes to <body>, propagates them via
+ * This class only applies the five mode classes to <body>, propagates them via
  * URL parameters across pages, and synchronizes state with the server.
  *
  * @example
@@ -53,6 +55,7 @@ This banner notice must not be removed.
  * Wexa.accessibility.switchContrastScheme();   // toggle contrast mode
  * Wexa.accessibility.switchEnhancedScheme();   // toggle enhanced mode
  * Wexa.accessibility.switchMotionlessScheme(); // toggle motionless mode
+ * Wexa.accessibility.switchLetterlessScheme(); // toggle letterless mode
  */
 export class AccessibilityManager extends BaseManager {
 
@@ -64,6 +67,7 @@ export class AccessibilityManager extends BaseManager {
     #activatedContrast;
     #activatedEnhanced;
     #activatedMotionless;
+    #activatedLetterless;
     #darkModeSuspendedForPaper;
 
     // -----------------------------------------------------------------------
@@ -86,6 +90,7 @@ export class AccessibilityManager extends BaseManager {
         this.#activatedContrast = "";
         this.#activatedEnhanced = "";
         this.#activatedMotionless = "";
+        this.#activatedLetterless = "";
         this.#darkModeSuspendedForPaper = false;
 
         OnLoadManager.addLoadFunction(this.#loadBodyClasses.bind(this));
@@ -107,10 +112,12 @@ export class AccessibilityManager extends BaseManager {
     static get CONTRAST_MODE()             { return "contrast"; }
     static get ENHANCED_MODE()             { return "enhanced"; }
     static get MOTIONLESS_MODE()           { return "motionless"; }
+    static get LETTERLESS_MODE()           { return "letterless"; }
     static get DARK_PARAMETER_NAME()       { return "wexa_dark"; }
     static get CONTRAST_PARAMETER_NAME()   { return "wexa_contrast"; }
     static get ENHANCED_PARAMETER_NAME()   { return "wexa_enhanced"; }
     static get MOTIONLESS_PARAMETER_NAME() { return "wexa_motionless"; }
+    static get LETTERLESS_PARAMETER_NAME() { return "wexa_letterless"; }
 
     // -----------------------------------------------------------------------
     // GETTERS
@@ -152,6 +159,16 @@ export class AccessibilityManager extends BaseManager {
      */
     get activatedMotionlessMode() {
         return this.#activatedMotionless;
+    }
+
+    // -----------------------------------------------------------------------
+
+    /**
+     * The currently active letterless mode class, or "" when normal (default).
+     * @returns {string}
+     */
+    get activatedLetterlessMode() {
+        return this.#activatedLetterless;
     }
 
     // -----------------------------------------------------------------------
@@ -259,6 +276,33 @@ export class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
 
     /**
+     * Toggle between normal (default) and letterless mode.
+     *
+     * Adds or removes the "letterless" class on the root element, updates the
+     * letterless button state, and notifies the server via a POST event. The
+     * KeyboardController reads the class: with it, a letter, a digit or a sign
+     * is no longer a shortcut.
+     *
+     * @async
+     * @returns {Promise<void>}
+     */
+    async switchLetterlessScheme() {
+        if (this.#activatedLetterless === "") {
+            this.#activatedLetterless = AccessibilityManager.LETTERLESS_MODE;
+            document.documentElement.classList.add(AccessibilityManager.LETTERLESS_MODE);
+        } else {
+            this.#activatedLetterless = "";
+            document.documentElement.classList.remove(AccessibilityManager.LETTERLESS_MODE);
+        }
+
+        this.#updateButtonState('btn-letterless');
+        this.#updateUrl();
+        await this.postEvents({"accessibility_letterless": this.#activatedLetterless});
+    }
+
+    // -----------------------------------------------------------------------
+
+    /**
      * Redirect the client while preserving accessibility parameters.
      *
      * Accessibility parameters are appended when navigating within the same
@@ -294,7 +338,7 @@ export class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
 
     /**
-     * Append accessibility parameters (dark, contrast, enhanced and motionless) to a given URL.
+     * Append accessibility parameters (dark, contrast, enhanced, motionless and letterless) to a given URL.
      *
      * All parameters present in the current page URL are forwarded first, so
      * that parameters owned by other managers (e.g. wexa_theme from ThemeManager)
@@ -350,6 +394,12 @@ export class AccessibilityManager extends BaseManager {
             customUrl.searchParams.delete(AccessibilityManager.MOTIONLESS_PARAMETER_NAME);
         }
 
+        if (this.#activatedLetterless !== '') {
+            customUrl.searchParams.set(AccessibilityManager.LETTERLESS_PARAMETER_NAME, this.#activatedLetterless);
+        } else {
+            customUrl.searchParams.delete(AccessibilityManager.LETTERLESS_PARAMETER_NAME);
+        }
+
         return customUrl.href;
     }
 
@@ -392,7 +442,7 @@ export class AccessibilityManager extends BaseManager {
     // -----------------------------------------------------------------------
 
     /**
-     * Restore dark, contrast, enhanced and motionless modes from URL parameters on page load.
+     * Restore dark, contrast, enhanced, motionless and letterless modes from URL parameters on page load.
      * @private
      * @async
      * @returns {Promise<void>}
@@ -442,6 +492,17 @@ export class AccessibilityManager extends BaseManager {
                 events.accessibility_motionless = this.#activatedMotionless;
             } else {
                 console.log(AccessibilityManager.MOTIONLESS_PARAMETER_NAME + " unknown value: " + motionlessParam);
+            }
+        }
+
+        if (params.has(AccessibilityManager.LETTERLESS_PARAMETER_NAME)) {
+            const letterlessParam = params.get(AccessibilityManager.LETTERLESS_PARAMETER_NAME).toLowerCase();
+            if (letterlessParam === AccessibilityManager.LETTERLESS_MODE) {
+                this.#activatedLetterless = letterlessParam;
+                document.documentElement.classList.add(letterlessParam);
+                events.accessibility_letterless = this.#activatedLetterless;
+            } else {
+                console.log(AccessibilityManager.LETTERLESS_PARAMETER_NAME + " unknown value: " + letterlessParam);
             }
         }
 
@@ -543,13 +604,14 @@ export class AccessibilityManager extends BaseManager {
         await icons.inject(document.getElementById('btn-enhanced'), 'enhanced');
         await icons.inject(document.getElementById('btn-dark'), 'dark');
         await icons.inject(document.getElementById('btn-motionless'), 'motionless');
+        await icons.inject(document.getElementById('btn-letterless'), 'letterless');
     }
 
     // -----------------------------------------------------------------------
 
     /**
      * Reflect the current accessibility state in the browser URL without reloading.
-     * Ensures that a page reload restores the dark, contrast, enhanced and motionless modes.
+     * Ensures that a page reload restores the dark, contrast, enhanced, motionless and letterless modes.
      * @private
      */
     #updateUrl() {
@@ -564,7 +626,7 @@ export class AccessibilityManager extends BaseManager {
      * @returns {void}
      */
     #showButtonStates() {
-        ['btn-contrast', 'btn-enhanced', 'btn-dark', 'btn-motionless'].forEach(buttonId => {
+        ['btn-contrast', 'btn-enhanced', 'btn-dark', 'btn-motionless', 'btn-letterless'].forEach(buttonId => {
             if (document.getElementById(buttonId) !== null) {
                 this.#updateButtonState(buttonId);
             }
@@ -576,7 +638,7 @@ export class AccessibilityManager extends BaseManager {
     /**
      * Update the aria-pressed state of a mode toggle button.
      * @private
-     * @param {string} buttonId - 'btn-contrast', 'btn-enhanced', 'btn-dark' or 'btn-motionless'.
+     * @param {string} buttonId - 'btn-contrast', 'btn-enhanced', 'btn-dark', 'btn-motionless' or 'btn-letterless'.
      */
     #updateButtonState(buttonId) {
         const btn = document.getElementById(buttonId);
@@ -587,6 +649,7 @@ export class AccessibilityManager extends BaseManager {
         else if (buttonId === 'btn-enhanced') { pressed = this.#activatedEnhanced !== ''; }
         else if (buttonId === 'btn-dark') { pressed = this.#activatedDark !== ''; }
         else if (buttonId === 'btn-motionless') { pressed = this.#activatedMotionless !== ''; }
+        else if (buttonId === 'btn-letterless') { pressed = this.#activatedLetterless !== ''; }
         else { console.error(`Unknown button id: ${buttonId}.`); return; }
 
         btn.setAttribute('aria-pressed', String(pressed));

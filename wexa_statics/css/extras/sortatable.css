@@ -42,7 +42,7 @@ This banner notice must not be removed.
        the column follows the button, instead of clipping the word. */
     min-width: max-content;
     height: 100%;
-    min-height: calc(1.5 * var(--font-size));
+    min-height: max(var(--target-min-size), calc(1.5 * var(--font-size)));
     font-weight: var(--font-weight-bold);
     /* The head of a column carries the ground, and what sorts it is written on
        that ground: a command's own pair would put its ink on the head's paper. */

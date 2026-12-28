@@ -46,6 +46,8 @@ import SlidesKeyboard      from './keyboard_controller.js';
 import TouchController     from './touch_controller.js';
 import ButtonsController   from './buttons_controller.js';
 import HelpDialog          from './help_dialog.js';
+import { OnLoadManager } from '../../dom-loader.js';
+import { AccessibilityManager } from '../../accessibility.js';
 
 /**
  * SlidesAssembler instantiates every component and wires them together.
@@ -230,6 +232,9 @@ export default class SlidesAssembler {
         // Start input controllers
         this._keyboard.init();
         this._touch.init();
+
+        // The modes of the address are set when the page is loaded.
+        OnLoadManager.addLoadFunction(() => this._showLetterlessButton());
     }
 
     /** @returns {SlidesFullscreenController} */
@@ -239,6 +244,23 @@ export default class SlidesAssembler {
 
     // -----------------------------------------------------------------------
     // Private
+    // -----------------------------------------------------------------------
+
+    /**
+     * Show the accessibility bar of a presentation opened without the letters.
+     *
+     * The bar is shown with a letter: hidden, nothing would turn the letters
+     * on again.
+     *
+     * @private
+     * @returns {void}
+     */
+    _showLetterlessButton() {
+        if (document.documentElement.classList.contains(AccessibilityManager.LETTERLESS_MODE) === true) {
+            this._visibilityManager.show('accessibility');
+        }
+    }
+
     // -----------------------------------------------------------------------
 
     /**

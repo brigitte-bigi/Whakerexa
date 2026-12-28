@@ -422,10 +422,12 @@
 
     /* ── Switch: compact toggle ──────────────────────────────────────────── */
 
+    /* The width keeps the proportion of the switch when its height is the
+       minimum of a target. */
     .switch,
     label.switch {
-        --switch-width:  calc(2.625 * var(--font-size));
-        --switch-height: calc(1.375 * var(--font-size));
+        --switch-width:  max(calc(var(--target-min-size) * 2.625 / 1.375), calc(2.625 * var(--font-size)));
+        --switch-height: max(var(--target-min-size), calc(1.375 * var(--font-size)));
     }
 
     /* ── What a frame no longer draws ───────────────────────────────────── */

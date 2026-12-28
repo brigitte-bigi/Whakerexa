@@ -120,6 +120,7 @@ export const REFERENCE_FILES = [
     'lang.svg',
     'last.svg',
     'layers.svg',
+    'letterless.svg',
     'light-bulb.svg',
     'like.svg',
     'link-off.svg',

@@ -83,7 +83,7 @@
  Auto-injected elements (skipped when already present in the HTML)
  -------------------------------------------------------------------------
 
-   #accessibility-controls   nav: theme, dark, enhanced, motionless and contrast buttons
+   #accessibility-controls   nav: theme, dark, enhanced, motionless, contrast and letterless buttons
    #progress-container       progress bar wrapper  (skipped if data-progress="false")
    #progress-bar             progress bar fill     (skipped if data-progress="false")
    #overview-container       overview panel
@@ -431,7 +431,8 @@ export default class SlidesInitializer {
             contrast: true,
             enhanced: true,
             dark: true,
-            motionless: true
+            motionless: true,
+            letterless: true
         });
 
         return await bar.build({
