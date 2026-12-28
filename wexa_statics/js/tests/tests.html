@@ -73,6 +73,7 @@
 
     <ul>
         <li>The enhanced mode, the motionless mode and the letterless mode, with <code>AccessibilityManager</code> and <code>AccessibilityNav</code></li>
+        <li>The way to the commands of the slides: the button, the two bars, the pointer, the focus and the finger</li>
     </ul>
 
 </main>
@@ -216,16 +217,25 @@
     import { MenuManager } from '../menu.js';
     import { KeyboardController } from '../keyboard.js';
     import SlidesAssembler from '../extras/slides/slides_assembler.js';
+    import HelpDialog from '../extras/slides/help_dialog.js';
+    import SlidesPointerController from '../extras/slides/pointer.js';
+    import SlidesFocusController from '../extras/slides/focus.js';
+    import TouchController from '../extras/slides/touch_controller.js';
 
     window.AccessibilityManager = AccessibilityManager;
     window.AccessibilityNav = AccessibilityNav;
     window.MenuManager = MenuManager;
     window.KeyboardController = KeyboardController;
     window.SlidesAssembler = SlidesAssembler;
+    window.HelpDialog = HelpDialog;
+    window.SlidesPointerController = SlidesPointerController;
+    window.SlidesFocusController = SlidesFocusController;
+    window.TouchController = TouchController;
 
     await import('./enhancedTest.js');
     await import('./motionlessTest.js');
     await import('./letterlessTest.js');
+    await import('./commandsTest.js');
     await import('./menuTest.js');
 </script>
 

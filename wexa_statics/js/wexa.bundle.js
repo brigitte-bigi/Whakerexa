@@ -1,4 +1,4 @@
-// Bundle automatically generated on 2026-12-28 10:51:29
+// Bundle automatically generated on 2026-12-28 11:17:05
 
 // ---------------- logger.js ---------------
 class WexaLogger {
@@ -416,6 +416,10 @@ class KeyboardController {
     // CONSTANTS
     static RESERVED_KEYS = ['Enter', ' '];
     static INTERACTIVE_TAGS = ['input', 'select', 'textarea', 'button', 'summary'];
+    static KEYS_OWNERS = ['dialog', '[role="dialog"]', '[role="alertdialog"]',
+        '[role="menu"]', '[role="menubar"]', '[role="toolbar"]', '[role="tablist"]',
+        '[role="listbox"]', '[role="radiogroup"]', '[role="grid"]', '[role="tree"]',
+        'aside.appmenu'];
     // FIELDS
     #shortcuts;
     #boundHandler;
@@ -511,6 +515,23 @@ class KeyboardController {
         return false;
     }
     // PRIVATE METHODS
+    #isLeftByButton(event) {
+        const target = event.target;
+        if (target instanceof HTMLElement === false || target.tagName.toLowerCase() !== 'button') {
+            return false;
+        }
+        if (KeyboardController.isCharacterKey(event.key) === true) {
+            return false;
+        }
+        if (target.hasAttribute('role') === true && target.getAttribute('role') !== 'button') {
+            return false;
+        }
+        if (target.hasAttribute('aria-haspopup') === true) {
+            return false;
+        }
+        return target.closest(KeyboardController.KEYS_OWNERS.join(', ')) === null;
+    }
+    // -----------------------------------------------------------------------
     #onKeyDown(event) {
         const shortcut = this.#shortcuts.get(event.key);
         if (shortcut === undefined) {
@@ -519,7 +540,8 @@ class KeyboardController {
         if (event.ctrlKey === true || event.metaKey === true || event.altKey === true) {
             return;
         }
-        if (KeyboardController.isInteractiveTarget(event.target) === true) {
+        if (KeyboardController.isInteractiveTarget(event.target) === true
+            && this.#isLeftByButton(event) === false) {
             return;
         }
         if (KeyboardController.isCharacterKey(event.key) === true
@@ -833,6 +855,16 @@ class SlidesVisibilityManager {
             controller.toggle();
         }
     }
+    isOneVisible(names) {
+        return names.some(name => this.isVisible(name));
+    }
+    toggleTogether(names) {
+        if (this.isOneVisible(names) === true) {
+            names.forEach(name => this.hide(name));
+        } else {
+            names.forEach(name => this.show(name));
+        }
+    }
     showAll() {
         const names = Object.keys(this._controllers);
         for (const name of names) {
@@ -893,6 +925,9 @@ class SlidesFocusController {
             const isActive = slide === activeSlide;
             const tabIndexValue = isActive === true ? 0 : -1;
             this._setTabIndexForSlide(slide, tabIndexValue);
+            if (isActive === false && slide.contains(document.activeElement) === true) {
+                document.activeElement.blur();
+            }
         });
     }
     // -----------------------------------------------------------------------
@@ -1288,6 +1323,10 @@ class TouchController {
         if (event.changedTouches.length === 0) {
             return;
         }
+        if (event.target instanceof Element && event.target.closest('button, .toggle-group label') !== null) {
+            this._tracking = false;
+            return;
+        }
         event.preventDefault();
         this._tracking = true;
         this._originX  = event.changedTouches[0].pageX;
@@ -1316,6 +1355,56 @@ window.Wexa.TouchController = TouchController;
 // ---- END AUTO-GENERATED EXPORTS ----
 
 
+// ---------------- extras/slides/pointer.js ---------------
+'use strict';
+class SlidesPointerController {
+    // CONSTANTS
+    static MOVES_CLASS = 'pointer-moves';
+    static DELAY = 3000;
+    // FIELDS
+    #button;
+    #timer;
+    #boundHandler;
+    // CONSTRUCTOR
+    constructor(button) {
+        this.#button = button instanceof HTMLElement ? button : null;
+        this.#timer = null;
+        this.#boundHandler = this.#onMove.bind(this);
+    }
+    // PUBLIC METHODS
+    init() {
+        if (this.#button === null) {
+            return;
+        }
+        document.addEventListener('pointermove', this.#boundHandler);
+        document.addEventListener('pointerdown', this.#boundHandler);
+    }
+    // -----------------------------------------------------------------------
+    destroy() {
+        document.removeEventListener('pointermove', this.#boundHandler);
+        document.removeEventListener('pointerdown', this.#boundHandler);
+        this.#stop();
+    }
+    // PRIVATE METHODS
+    #onMove() {
+        this.#button.classList.add(SlidesPointerController.MOVES_CLASS);
+        clearTimeout(this.#timer);
+        this.#timer = setTimeout(() => this.#stop(), SlidesPointerController.DELAY);
+    }
+    // -----------------------------------------------------------------------
+    #stop() {
+        clearTimeout(this.#timer);
+        if (this.#button !== null) {
+            this.#button.classList.remove(SlidesPointerController.MOVES_CLASS);
+        }
+    }
+}
+// ---- AUTO-GENERATED EXPORTS (Whakerexa bundle) ----
+if (typeof window.Wexa !== 'object') { window.Wexa = {}; }
+window.Wexa.SlidesPointerController = SlidesPointerController;
+// ---- END AUTO-GENERATED EXPORTS ----
+
+
 // ---------------- extras/slides/buttons_controller.js ---------------
 'use strict';
 class ButtonsController {
@@ -1330,6 +1419,8 @@ class ButtonsController {
         presentationButton = null,
         fullscreenButton   = null,
         goToButton         = null,
+        helpButton         = null,
+        menuButton         = null,
     } = {}) {
         this._b = {
             prev:         this._el(prevButton),
@@ -1342,6 +1433,8 @@ class ButtonsController {
             presentation: this._el(presentationButton),
             fullscreen:   this._el(fullscreenButton),
             goto:         this._el(goToButton),
+            help:         this._el(helpButton),
+            menu:         this._el(menuButton),
         };
         this._bindEvents();
     }
@@ -1360,6 +1453,14 @@ class ButtonsController {
         }
         if (this._b.presentation instanceof HTMLElement) {
             this._b.presentation.checked = (data.mode === 'presentation');
+        }
+    }
+    // -----------------------------------------------------------------------
+    // Called by SlidesAssembler when a bar is opened or closed
+    // -----------------------------------------------------------------------
+    onCommandsChange(open) {
+        if (this._b.menu instanceof HTMLElement) {
+            this._b.menu.setAttribute('aria-expanded', String(open));
         }
     }
     // -----------------------------------------------------------------------
@@ -1385,6 +1486,12 @@ class ButtonsController {
         b.presentation?.addEventListener('change', () => mode('presentation'));
         b.fullscreen?.addEventListener('click', () =>
             document.dispatchEvent(new CustomEvent('slides:fullscreen', { detail: {} }))
+        );
+        b.help?.addEventListener('click', () =>
+            document.dispatchEvent(new CustomEvent('slides:help', { detail: { action: 'toggle' } }))
+        );
+        b.menu?.addEventListener('click', () =>
+            document.dispatchEvent(new CustomEvent('slides:menu', { detail: { action: 'toggle' } }))
         );
         b.goto?.addEventListener('click', () => {
             const input = window.prompt('Go to slide number:');
@@ -1468,6 +1575,7 @@ const DIALOG_ID = 'slides-help-dialog';
 class HelpDialog {
     constructor() {
         this._manager = new DialogManager();
+        this._table = null;
         this._inject();
     }
     toggle() {
@@ -1475,6 +1583,7 @@ class HelpDialog {
         if (dialog && dialog.open) {
             this._manager.close(DIALOG_ID);
         } else {
+            this._fillTable();
             this._manager.open(DIALOG_ID, true);
         }
     }
@@ -1495,9 +1604,16 @@ class HelpDialog {
         const h2 = document.createElement('h2');
         h2.textContent = 'Keyboard shortcuts';
         div.appendChild(h2);
-        const table = document.createElement('table');
-        table.setAttribute('role', 'presentation');
-        for (const { keys, label } of SlidesKeyboard.SHORTCUTS) {
+        this._table = document.createElement('table');
+        this._table.setAttribute('role', 'presentation');
+        this._fillTable();
+        div.appendChild(this._table);
+        dialog.appendChild(div);
+        return dialog;
+    }
+    _fillTable() {
+        if (this._table === null) return;
+        const rows = this._answeredShortcuts().map(({ keys, label }) => {
             const tr = document.createElement('tr');
             const tdKeys = document.createElement('td');
             tdKeys.textContent = keys.map(k => this._keyLabel(k)).join(' / ');
@@ -1505,11 +1621,20 @@ class HelpDialog {
             tdLabel.textContent = label;
             tr.appendChild(tdKeys);
             tr.appendChild(tdLabel);
-            table.appendChild(tr);
+            return tr;
+        });
+        this._table.replaceChildren(...rows);
+    }
+    _answeredShortcuts() {
+        if (document.documentElement.classList.contains(AccessibilityManager.LETTERLESS_MODE) === false) {
+            return SlidesKeyboard.SHORTCUTS;
         }
-        div.appendChild(table);
-        dialog.appendChild(div);
-        return dialog;
+        return SlidesKeyboard.SHORTCUTS
+            .map(({ keys, label }) => ({
+                keys: keys.filter(key => KeyboardController.isCharacterKey(key) === false),
+                label: label
+            }))
+            .filter(({ keys }) => keys.length > 0);
     }
     _keyLabel(key) {
         const map = {
@@ -1575,6 +1700,7 @@ window.Wexa.SlideReaching = SlideReaching;
 // ---------------- extras/slides/slides_assembler.js ---------------
 'use strict';
 class SlidesAssembler {
+    static COMMANDS = ['accessibility', 'controls'];
     constructor(config) {
         // ── 1. DATA ──────────────────────────────────────────────────────────
         this._data = new SlidesData(config.slides);
@@ -1607,6 +1733,7 @@ class SlidesAssembler {
         this._helpDialog = new HelpDialog();
         this._keyboard = new SlidesKeyboard();
         this._touch    = new TouchController();
+        this._pointer  = new SlidesPointerController(config.menuButton);
         const c = config.controls;
         const v = config.controlsView;
         this._buttons = new ButtonsController({
@@ -1620,6 +1747,8 @@ class SlidesAssembler {
             noteButton:         v?.querySelector('#btn-note')         || null,
             presentationButton: v?.querySelector('#btn-presentation') || null,
             fullscreenButton:   c?.querySelector('#btn-fullscreen')   || null,
+            helpButton:         c?.querySelector('#btn-help')         || null,
+            menuButton:         config.menuButton                     || null,
         });
         // ── 6. WIRE LOGIC → VIEWS (callbacks) ────────────────────────────────
         this._navLogic.onNavigate = (data) => {
@@ -1651,6 +1780,11 @@ class SlidesAssembler {
             if (action === 'toggle') { this._visibilityManager.toggle(name); }
             else if (action === 'show')   { this._visibilityManager.show(name);   }
             else if (action === 'hide')   { this._visibilityManager.hide(name);   }
+            this._sayCommands();
+        });
+        document.addEventListener('slides:menu', () => {
+            this._visibilityManager.toggleTogether(SlidesAssembler.COMMANDS);
+            this._sayCommands();
         });
         document.addEventListener('slides:fullscreen', () => {
             this._fullscreen.toggle();
@@ -1703,8 +1837,9 @@ class SlidesAssembler {
         // Start input controllers
         this._keyboard.init();
         this._touch.init();
-        // The modes of the address are set when the page is loaded.
-        OnLoadManager.addLoadFunction(() => this._showLetterlessButton());
+        this._pointer.init();
+        // A bar written by the author may be open already.
+        this._sayCommands();
     }
     get fullscreen() {
         return this._fullscreen;
@@ -1712,10 +1847,8 @@ class SlidesAssembler {
     // -----------------------------------------------------------------------
     // Private
     // -----------------------------------------------------------------------
-    _showLetterlessButton() {
-        if (document.documentElement.classList.contains(AccessibilityManager.LETTERLESS_MODE) === true) {
-            this._visibilityManager.show('accessibility');
-        }
+    _sayCommands() {
+        this._buttons.onCommandsChange(this._visibilityManager.isOneVisible(SlidesAssembler.COMMANDS));
     }
     // -----------------------------------------------------------------------
     _dispatch(detail) {
@@ -7486,6 +7619,10 @@ class SlidesInitializer {
     async #injectBoilerplate() {
         this.#ensureCss('menu.css');
         this.#ensureCss('togglegroup.css');
+        // The first of the page, so that the tab key reaches it first.
+        if (document.getElementById('btn-menu') === null) {
+            document.body.prepend(await this.#buildMenuButton());
+        }
         if (this.#progressOn === true && document.getElementById('progress-container') === null) {
             const container = document.createElement('div');
             container.id = 'progress-container';
@@ -7516,6 +7653,17 @@ class SlidesInitializer {
             logo.appendChild(img);
             document.body.appendChild(logo);
         }
+    }
+    async #buildMenuButton() {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'btn-menu';
+        button.title = 'Menu';
+        button.setAttribute('aria-label', 'Menu');
+        button.setAttribute('aria-expanded', 'false');
+        button.setAttribute('aria-controls', 'accessibility-controls nav-content');
+        button.innerHTML = await window.Wexa.icons.get('menu');
+        return button;
     }
     async #buildAccessibilityNav() {
         // The bundle holds the class in the namespace, and there is nothing to
@@ -7548,6 +7696,7 @@ class SlidesInitializer {
         const firstIcon = await window.Wexa.icons.get('first');
         const lastIcon  = await window.Wexa.icons.get('last');
         const gotoIcon  = await window.Wexa.icons.get('goto');
+        const helpIcon  = await window.Wexa.icons.get('help');
         nav.innerHTML =
             '<section>'
             +     '<button class="menuitem" id="btn-prev" aria-label="Previous slide" title="Previous slide">' + prevIcon + '</button>'
@@ -7558,6 +7707,7 @@ class SlidesInitializer {
             + '</section>'
             + '<section>'
             +     '<button class="menuitem" id="btn-fullscreen">Fullscreen</button>'
+            +     '<button class="menuitem" id="btn-help" aria-label="Help" title="Help">' + helpIcon + '</button>'
             + '</section>'
             + '<section id="slides-controls-view" class="toggle-group" role="radiogroup" aria-label="View mode">'
             +     '<label class="menuitem" for="btn-overview">'
@@ -7667,6 +7817,7 @@ class SlidesInitializer {
             progressBar:          this.#progressOn === true ? document.getElementById('progress-bar')        : null,
             logo:                 document.getElementById('logo-container'),
             accessibility:        document.getElementById('accessibility-controls'),
+            menuButton:           document.getElementById('btn-menu'),
             mode:                 this.#mode,
         });
     }

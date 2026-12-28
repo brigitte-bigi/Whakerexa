@@ -114,6 +114,45 @@ keyboard_tests.add_test(() => {
 
 
 // -----------------------------------------------------------------------
+// A button only uses Enter and space: a key with a name is answered on it, and
+// a character is not. In a dialog or a menu, the button keeps all its keys.
+// -----------------------------------------------------------------------
+
+keyboard_tests.add_test(() => {
+    const keyboard = new KeyboardController();
+    const answered = [];
+    const keys = ['ArrowRight', 'Escape', 'n'];
+
+    const answers = (attributes, holder = null) => {
+        const button = document.createElement('button');
+        Object.entries(attributes).forEach(([name, value]) => button.setAttribute(name, value));
+        const placed = holder === null ? button : holder;
+        if (holder !== null) {
+            holder.appendChild(button);
+        }
+        document.body.appendChild(placed);
+        answered.length = 0;
+        keys.forEach(key => keyboard_press(key, button));
+        placed.remove();
+        return [...answered];
+    };
+
+    keyboard.register({keys: keys, action: event => answered.push(event.key)});
+    keyboard.init();
+
+    UnitTest.assert_object_equals(['ArrowRight', 'Escape'], answers({}), "keyboard_answers_on_a_button_test");
+    UnitTest.assert_object_equals(['ArrowRight', 'Escape'], answers({'aria-expanded': 'true'}),
+        "keyboard_answers_on_a_button_which_opens_a_bar_test");
+    UnitTest.assert_object_equals([], answers({'aria-haspopup': 'menu'}), "keyboard_leaves_a_button_of_a_menu_test");
+    UnitTest.assert_object_equals([], answers({role: 'tab'}), "keyboard_leaves_a_button_with_a_role_test");
+    UnitTest.assert_object_equals([], answers({}, document.createElement('dialog')),
+        "keyboard_leaves_a_button_in_a_dialog_test");
+
+    keyboard.destroy();
+});
+
+
+// -----------------------------------------------------------------------
 // Enter and space operate what holds the focus: they are never declared.
 // -----------------------------------------------------------------------
 

@@ -60,6 +60,7 @@ JS_FILES = [
     os.path.join('extras', 'slides', 'overview_view.js'),
     os.path.join('extras', 'slides', 'keyboard_controller.js'),
     os.path.join('extras', 'slides', 'touch_controller.js'),
+    os.path.join('extras', 'slides', 'pointer.js'),
     os.path.join('extras', 'slides', 'buttons_controller.js'),
     os.path.join('extras', 'slides', 'note_view.js'),
     os.path.join('extras', 'slides', 'help_dialog.js'),

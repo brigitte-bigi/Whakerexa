@@ -46,6 +46,10 @@ import { AccessibilityManager } from './accessibility.js';
  * is written differently in each, and a document ends up stealing the letters
  * of whoever writes in it.
  *
+ * A button only uses Enter and space. The keys with a name, as the arrows, are
+ * therefore answered when the focus is on it, unless it is in a dialog or in a
+ * menu, where they already have a use. A character is given back.
+ *
  * Enter and space are never answered: they operate whatever holds the focus,
  * and no page is entitled to take them.
  *
@@ -74,6 +78,14 @@ export class KeyboardController {
      * with its own commands, and anything a page made reachable by the tab key.
      */
     static INTERACTIVE_TAGS = ['input', 'select', 'textarea', 'button', 'summary'];
+
+    /**
+     * What gives a use to the arrows and to Escape: a button it holds keeps them.
+     */
+    static KEYS_OWNERS = ['dialog', '[role="dialog"]', '[role="alertdialog"]',
+        '[role="menu"]', '[role="menubar"]', '[role="toolbar"]', '[role="tablist"]',
+        '[role="listbox"]', '[role="radiogroup"]', '[role="grid"]', '[role="tree"]',
+        'aside.appmenu'];
 
 
     // FIELDS
@@ -273,6 +285,35 @@ export class KeyboardController {
 
     // PRIVATE METHODS
     /**
+     * Tell whether the focus is on a button which has no use of the key.
+     *
+     * A button which has another role, or which opens a menu, has a use of it.
+     *
+     * @param {KeyboardEvent} event - What was pressed.
+     * @returns {boolean} True when the page can answer the key.
+     */
+    #isLeftByButton(event) {
+        const target = event.target;
+
+        if (target instanceof HTMLElement === false || target.tagName.toLowerCase() !== 'button') {
+            return false;
+        }
+        if (KeyboardController.isCharacterKey(event.key) === true) {
+            return false;
+        }
+        if (target.hasAttribute('role') === true && target.getAttribute('role') !== 'button') {
+            return false;
+        }
+        if (target.hasAttribute('aria-haspopup') === true) {
+            return false;
+        }
+
+        return target.closest(KeyboardController.KEYS_OWNERS.join(', ')) === null;
+    }
+
+    // -----------------------------------------------------------------------
+
+    /**
      * Answer one key, or give it back.
      *
      * @param {KeyboardEvent} event - What was pressed.
@@ -286,7 +327,8 @@ export class KeyboardController {
         if (event.ctrlKey === true || event.metaKey === true || event.altKey === true) {
             return;
         }
-        if (KeyboardController.isInteractiveTarget(event.target) === true) {
+        if (KeyboardController.isInteractiveTarget(event.target) === true
+            && this.#isLeftByButton(event) === false) {
             return;
         }
         if (KeyboardController.isCharacterKey(event.key) === true

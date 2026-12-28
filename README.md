@@ -331,6 +331,14 @@ Version 3.0 introduces architectural changes in CSS and JavaScript. Previous CSS
   have its button. See `docs/accessibility.html`.
 - Bug fixed: A key pressed with Ctrl, Cmd or Alt is no longer answered by `KeyboardController`. In the slides, 
   Cmd+F searches in the page and no longer switches the fullscreen.
+- Accessibility: The slides have a menu button, at the top left. It opens and closes the bar of the modes and the 
+  navigation bar, which only a letter opened. In fullscreen, it appears when the pointer moves.
+- Accessibility: The navigation bar of the slides has a help button. The help lists only the keys which are answered.
+- Accessibility: `KeyboardController` answers the arrows, Home, End, Page Up, Page Down and Escape when the focus is 
+  on a button, unless it is in a dialog or in a menu.
+- Bug fixed: On a touch screen, a button of the slides answers the finger.
+- Bug fixed: A message dialog taller than the window scrolls, instead of being cut.
+- Bug fixed: The help of the slides has the size of the text of a page, instead of the size of a slide.
 - Accessibility: The mode `contrast` no longer stops the animations, which is what `motionless` does, and no 
   longer changes the color of the links, which is what `enhanced` does.
 - Accessibility: The Escape key closes the open submenu, and the focus goes back to the button which opened it.

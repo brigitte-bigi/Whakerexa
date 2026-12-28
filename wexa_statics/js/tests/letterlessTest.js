@@ -129,32 +129,6 @@ letterless_tests.add_test(async () => {
 
 
 // -----------------------------------------------------------------------
-// Opened without the letters, a presentation shows the bar of the button.
-// -----------------------------------------------------------------------
-
-letterless_tests.add_test(() => {
-    const address = window.location.href;
-    const shown = [];
-    const slides = {_visibilityManager: {show: name => shown.push(name)}};
-
-    SlidesAssembler.prototype._showLetterlessButton.call(slides);
-    UnitTest.assert_object_equals([], shown, "letterless_bar_stays_hidden_test");
-
-    const opened = new URL(address);
-    opened.searchParams.set('wexa_letterless', 'letterless');
-    history.replaceState(null, '', opened.href);
-    const manager = a_letterless_manager([]);
-    UnitTest.assert_values_equals('letterless', manager.activatedLetterlessMode, "letterless_opened_test");
-
-    SlidesAssembler.prototype._showLetterlessButton.call(slides);
-    UnitTest.assert_object_equals(['accessibility'], shown, "letterless_bar_is_shown_test");
-
-    document.documentElement.classList.remove('letterless');
-    history.replaceState(null, '', address);
-});
-
-
-// -----------------------------------------------------------------------
 // The button is the last one of the bar, and only when it is asked for.
 // -----------------------------------------------------------------------
 

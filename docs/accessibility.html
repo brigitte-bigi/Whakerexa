@@ -448,7 +448,9 @@ document.getElementById('header-nav-content').appendChild(await bar.build());</c
             is typing. <code>KeyboardController</code> holds that rule, so no component writes
             it again. It listens once, answers the keys the page declared, and gives every key
             back as soon as the focus is on a field, a control, a link, a media with its own
-            commands, or anything the page made reachable with the tab key. Enter and space are
+            commands, or anything the page made reachable with the tab key. A button only gives
+            back the characters: the arrows, Home, End, Page Up, Page Down and Escape are answered
+            when the focus is on it, unless it is in a dialog or in a menu. Enter and space are
             never answered: they operate whatever holds the focus. A key pressed with Ctrl, Cmd or
             Alt is never answered either: it is a command of the browser or of the system.
         </p>

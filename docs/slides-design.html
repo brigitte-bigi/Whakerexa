@@ -122,7 +122,7 @@
                     <tr><td>S14</td><td>Printing lays the content on the pages, the browser doing there what the program does on a screen.</td></tr>
                     <tr><td>S15</td><td>The reader can turn off the shortcuts made of one letter or one sign, and turn them on again without them.</td></tr>
                     <tr><td>S16</td><td>What can be done with a key can be done without one.</td></tr>
-                    <tr><td>S17</td><td>The way to the commands is always seen. In fullscreen, it is shown when it is asked for.</td></tr>
+                    <tr><td>S17</td><td>The way to the commands is always seen. In fullscreen, it is seen when the pointer moves.</td></tr>
                     <tr><td>S18</td><td>The keys which move the reading are answered when the focus is on a button too.</td></tr>
                     </tbody>
                 </table>
@@ -216,11 +216,12 @@
                     <code>h</code> the help.</p>
 
                 <p>In fullscreen, a slide is shown to an audience, and the button is not drawn
-                    on it. It stays at its place, and is seen when the pointer comes on it, when
-                    the tab key reaches it, and as long as a bar is open. It is not shown each
-                    time the pointer moves: it would appear while the speaker is pointing at
-                    something. This is the fullscreen the presentation asks for. The one of the
-                    browser is not told to the page, and the button stays drawn.</p>
+                    on it. It is seen as soon as the pointer moves, and no longer three seconds
+                    after its last move: this is what a reader knows from the other
+                    presentations. It is seen too as long as the pointer is on it, the tab key
+                    has reached it, or a bar is open. This is the fullscreen the presentation
+                    asks for. The one of the browser is not told to the page, and the button
+                    stays drawn.</p>
 
                 <p>What the bars show is not kept: they are closed at each opening (S12), and
                     nothing of them is printed.</p>
@@ -238,10 +239,16 @@
                     arrows, Home, End, Page Up, Page Down and Escape are therefore answered when
                     the focus is on a button. A letter is not: it is given back, as today. What
                     is typed in a field, or chosen in a list or in a group of radio buttons,
-                    keeps all its keys.</p>
+                    keeps all its keys. So does a button of a dialog, of a menu, or which opens
+                    one: there, the arrows and Escape already have a use.</p>
+
+                <p>A button may be in a slide, and the arrows now leave this slide while the
+                    focus is on it. The slide which is left gives the focus up: Enter would
+                    otherwise press a button which is no longer seen.</p>
 
                 <p>For the same reason, a finger put on a button belongs to this button, and is
-                    not the start of a swipe.</p>
+                    not the start of a swipe. So does a finger put on the name of a view, in the
+                    bar at the bottom.</p>
             </section>
 
             <section class="ssection"><h2>The measure</h2>
@@ -603,7 +610,10 @@
                     untouched behind it. Closing it gives the reading back where it was.</p>
 
                 <p>The list says what is answered, and nothing else: when the letters are turned
-                    off, they are not in it.</p>
+                    off, they are not in it. It is read by whoever sits at the computer, and not
+                    by an audience: its text has the size of a page, and not of a slide. It is
+                    wide enough for its title to stay on one line. When it is taller than the
+                    window, it scrolls.</p>
 
                 <p><b>Op6, open or close the commands.</b></p>
 
@@ -726,6 +736,7 @@
                     <tr><td>ways in</td><td>Turns a key, a click or a swipe into the request it means, and knows nothing of what it triggers</td></tr>
                     <tr><td>shortcuts</td><td>Shows what can be asked for, and gives the reading back when it closes</td></tr>
                     <tr><td>commands</td><td>Opens or closes the bars, and tells the button whether one is open</td></tr>
+                    <tr><td>pointer</td><td>Says on the button of the commands that the pointer moves</td></tr>
                     </tbody>
                 </table>
 
@@ -866,6 +877,7 @@
                     <tr><td>SlidesVisibilityManager.toggleTogether</td><td>(names: String[]): void</td><td>pre: none. post: when one of the named elements was shown, none is; otherwise all are</td></tr>
                     <tr><td>SlidesVisibilityManager.isOneVisible</td><td>(names: String[]): Boolean</td><td>pre: none. post: true when at least one of the named elements is shown</td></tr>
                     <tr><td>ButtonsController.onCommandsChange</td><td>(open: Boolean): void</td><td>pre: none. post: the button of the commands says it with <code>aria-expanded</code>; nothing done when the page has no such button</td></tr>
+                    <tr><td>SlidesPointerController.init</td><td>(): void</td><td>pre: none. post: the button of the commands wears the class <code>pointer-moves</code> from a move of the pointer until three seconds after the last one; nothing done when the page has no such button</td></tr>
                     </tbody>
                 </table>
 
@@ -903,7 +915,10 @@
                 <p>The commands are checked with their two bars: both open, both closed, one
                     open alone, and what the button says in each case. The keyboard controller is
                     checked with the focus on a button: an arrow is answered, a letter is not.
-                    The list of the shortcuts is checked with the letters and without them.</p>
+                    The list of the shortcuts is checked with the letters and without them. The
+                    pointer is checked when it moves, when it moves again before the end of the
+                    delay, and when it stops. The slide which is left, and the finger put on a
+                    button, are checked too.</p>
 
                 <p>The tests are in <code>wexa_statics/js/tests/</code>, one file per class,
                     and are run by <code>tests.html</code>.</p>

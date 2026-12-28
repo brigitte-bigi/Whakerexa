@@ -196,6 +196,7 @@ const SIZES_OF_TARGETS = [
     ['extras/sortatable.css', '.sortatable', 'min-height'],
     ['extras/keypiano.css', '.wexa-key-piano-key', 'min-height'],
     ['extras/keypiano.css', '.wexa-key-piano-key', 'min-width'],
+    ['extras/slides.css', ':root', '--slides-button-size'],
     ['themes/wexa_theme_aurora.css', 'label.switch', '--switch-height'],
     ['themes/wexa_theme_desert.css', 'label.switch', '--switch-height']
 ];
@@ -265,6 +266,41 @@ sizes_tests.add_test(async () => {
         UnitTest.assert_values_equals(expected, declared.length, 'sizes_menu_' + name + '_declared_test');
         UnitTest.assert_values_equals(expected, kept.length, 'sizes_menu_' + name + '_minimum_test');
     }
+});
+
+// What a message dialog holds has a maximum height: without it, what is taller
+// than the box is cut instead of scrolling.
+
+sizes_tests.add_test(async () => {
+    const response = await fetch('../../css/dialog.css', { cache: 'no-store' });
+    const text = await response.text();
+    const held = 'dialog[role=alertdialog] > div';
+
+    UnitTest.assert_values_equals('hidden auto',
+        sizes_declared(text, 'dialog[role=alertdialog]', 'overflow').join(''), 'sizes_dialog_scrolls_test');
+    UnitTest.assert_values_equals('auto',
+        sizes_declared(text, held, 'overflow-y').join(''), 'sizes_dialog_content_scrolls_test');
+    UnitTest.assert_values_equals(true,
+        sizes_declared(text, held, 'max-height').join('').startsWith('calc(80vh - '),
+        'sizes_dialog_content_maximum_test');
+});
+
+// The help of the slides has the size of a page, which is read on the root: the
+// body changes --font-size for the slides.
+
+sizes_tests.add_test(async () => {
+    const response = await fetch('../../css/extras/slides.css', { cache: 'no-store' });
+    const text = await response.text();
+
+    UnitTest.assert_values_equals('var(--font-size)',
+        sizes_declared(text, ':root', '--slides-page-font-size').join(''), 'sizes_slides_page_test');
+    for (const property of ['--font-size', 'font-size']) {
+        UnitTest.assert_values_equals('var(--slides-page-font-size)',
+            sizes_declared(text, '#slides-help-dialog', property).join(''),
+            'sizes_slides_help_' + property.replace(/[^a-z]+/g, '_') + '_test');
+    }
+    UnitTest.assert_values_equals('min(calc(40 * var(--font-size)), 90vw)',
+        sizes_declared(text, '#slides-help-dialog', 'min-width').join(''), 'sizes_slides_help_width_test');
 });
 
 // The thumb of a range is larger under the pointer than it is without it.

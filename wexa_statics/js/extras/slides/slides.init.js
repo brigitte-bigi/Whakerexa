@@ -370,6 +370,11 @@ export default class SlidesInitializer {
         this.#ensureCss('menu.css');
         this.#ensureCss('togglegroup.css');
 
+        // The first of the page, so that the tab key reaches it first.
+        if (document.getElementById('btn-menu') === null) {
+            document.body.prepend(await this.#buildMenuButton());
+        }
+
         if (this.#progressOn === true && document.getElementById('progress-container') === null) {
             const container = document.createElement('div');
             container.id = 'progress-container';
@@ -404,6 +409,25 @@ export default class SlidesInitializer {
             logo.appendChild(img);
             document.body.appendChild(logo);
         }
+    }
+
+    /**
+     * Build the button which opens and closes the two bars.
+     *
+     * @async
+     * @private
+     * @returns {Promise<HTMLElement>}
+     */
+    async #buildMenuButton() {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'btn-menu';
+        button.title = 'Menu';
+        button.setAttribute('aria-label', 'Menu');
+        button.setAttribute('aria-expanded', 'false');
+        button.setAttribute('aria-controls', 'accessibility-controls nav-content');
+        button.innerHTML = await window.Wexa.icons.get('menu');
+        return button;
     }
 
     /**
@@ -460,6 +484,7 @@ export default class SlidesInitializer {
         const firstIcon = await window.Wexa.icons.get('first');
         const lastIcon  = await window.Wexa.icons.get('last');
         const gotoIcon  = await window.Wexa.icons.get('goto');
+        const helpIcon  = await window.Wexa.icons.get('help');
 
         nav.innerHTML =
             '<section>'
@@ -471,6 +496,7 @@ export default class SlidesInitializer {
             + '</section>'
             + '<section>'
             +     '<button class="menuitem" id="btn-fullscreen">Fullscreen</button>'
+            +     '<button class="menuitem" id="btn-help" aria-label="Help" title="Help">' + helpIcon + '</button>'
             + '</section>'
             + '<section id="slides-controls-view" class="toggle-group" role="radiogroup" aria-label="View mode">'
             +     '<label class="menuitem" for="btn-overview">'
@@ -657,6 +683,7 @@ export default class SlidesInitializer {
             progressBar:          this.#progressOn === true ? document.getElementById('progress-bar')        : null,
             logo:                 document.getElementById('logo-container'),
             accessibility:        document.getElementById('accessibility-controls'),
+            menuButton:           document.getElementById('btn-menu'),
             mode:                 this.#mode,
         });
     }
